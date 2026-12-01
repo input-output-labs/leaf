@@ -2,6 +2,7 @@ package fr.iolabs.leaf.redirect.redirection;
 
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import org.apache.logging.log4j.util.Strings;
@@ -30,6 +31,7 @@ public class LeafRedirectController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:redirection:read")
 	@GetMapping("/batches")
 	public List<LeafRedirectionCreationBatch> listAllRedirectionCreationBatches() {
 		return this.redirectionCreationBatchRepository.findAll();
@@ -37,6 +39,7 @@ public class LeafRedirectController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:redirection:read")
 	@GetMapping(path = "/batches/{id}")
 	public LeafRedirectionCreationBatch findRedirectionCreationBatchById(@PathVariable String id) {
 		Optional<LeafRedirectionCreationBatch> redirectionCreationBatch = this.redirectionCreationBatchRepository
@@ -49,6 +52,7 @@ public class LeafRedirectController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:redirection:write")
 	@PostMapping("/batches")
 	public LeafRedirectionCreationBatch createRedirects(
 			@RequestBody LeafRedirectionCreationBatch redirectionCreationBatch) {
@@ -89,6 +93,7 @@ public class LeafRedirectController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:redirection:read")
 	@GetMapping
 	public List<LeafRedirection> listAllRedirections(@RequestParam(name = "batchId", required = true) String batchId) {
 		return this.redirectionRepository.findAllByCreationBatchId(batchId);
@@ -121,6 +126,7 @@ public class LeafRedirectController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:redirection:write")
 	@PatchMapping("/{redirectionId}")
 	public LeafRedirection updateById(@PathVariable(name = "redirectionId") String redirectionId,
 			@RequestParam(name = "hex", defaultValue = "true") boolean hex, @RequestBody LeafRedirection updates) {

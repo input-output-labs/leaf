@@ -3,6 +3,7 @@ package fr.iolabs.leaf.organization.membership;
 import fr.iolabs.leaf.authentication.model.LeafAccount;
 import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.annotations.LeafEligibilityCheck;
 import fr.iolabs.leaf.common.annotations.MandatoryOrganization;
 import fr.iolabs.leaf.common.errors.BadRequestException;
@@ -30,6 +31,7 @@ public class LeafOrganizationMembershipController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:organization:write")
 	@PostMapping("/{organizationId}/members")
 	public void addUsersToOrganization(@PathVariable String organizationId,
 			@RequestBody AddUserToOrganizationAction action) {
@@ -37,6 +39,7 @@ public class LeafOrganizationMembershipController {
 	}
 
 	@CrossOrigin
+	@Scope("organization:read")
 	@GetMapping("/{organizationId}/members")
 	public List<LeafAccount> listOrganizationUsers(@PathVariable String organizationId) {
 		return this.leafPrivacyService.protectAccounts(this.organizationMembershipService.listUsers(organizationId));
@@ -44,6 +47,7 @@ public class LeafOrganizationMembershipController {
 
 	@CrossOrigin
 	@LeafEligibilityCheck({"manageMembers"})
+	@Scope("organization:write")
 	@DeleteMapping("/selected/members/{accountId}")
 	public LeafOrganization removeUserFromOrganization(@PathVariable String accountId) {
 		if (accountId == null || accountId.isBlank()) {
@@ -54,6 +58,7 @@ public class LeafOrganizationMembershipController {
 
 	@CrossOrigin
 	@LeafEligibilityCheck({"manageMembers"})
+	@Scope("organization:write")
 	@PutMapping("/selected/members/{accountId}/role")
 	public LeafOrganization setUserRole(@PathVariable String accountId, @RequestBody SetMemberRoleAction action) {
 		if (accountId == null || accountId.isBlank()) {
@@ -64,12 +69,14 @@ public class LeafOrganizationMembershipController {
 
 	@CrossOrigin
 	@LeafEligibilityCheck({"manageMembers"})
+	@Scope("organization:write")
 	@PostMapping("/selected/invitations")
 	public LeafOrganization inviteUserToOrganization(@RequestBody InviteUserToOrganizationAction action) {
 		return this.organizationMembershipService.inviteUserToOrganization(action.getEmail());
 	}
 
 	@CrossOrigin
+	@Scope("organization:read")
 	@GetMapping("/{organizationId}/invitations/{email}")
 	public OrganizationInvitationData getInvitationData(@PathVariable String organizationId,
 			@PathVariable String email) {
@@ -81,6 +88,7 @@ public class LeafOrganizationMembershipController {
 
 	@CrossOrigin
 	@LeafEligibilityCheck({"manageMembers"})
+	@Scope("organization:write")
 	@PostMapping("/selected/invitations/{email}/cancel")
 	public void cancelInvitation(@PathVariable String email) {
 		if (email == null || email.isBlank()) {
@@ -90,6 +98,7 @@ public class LeafOrganizationMembershipController {
 	}
 
 	@CrossOrigin
+	@Scope("organization:write")
 	@PostMapping("/{organizationId}/invitations/{email}/accept")
 	public void acceptInvitation(@PathVariable String organizationId, @PathVariable String email) {
 		if (email == null || email.isBlank()) {
@@ -99,6 +108,7 @@ public class LeafOrganizationMembershipController {
 	}
 
 	@CrossOrigin
+	@Scope("organization:write")
 	@PostMapping("/{organizationId}/invitations/{email}/decline")
 	public void declineInvitation(@PathVariable String organizationId, @PathVariable String email) {
 		if (email == null || email.isBlank()) {
@@ -109,18 +119,21 @@ public class LeafOrganizationMembershipController {
 
 	@CrossOrigin
 	@MandatoryOrganization
+	@Scope("organization:write")
 	@PostMapping("/selected/candidature-management/enable")
 	public LeafOrganization enableCandidatureManagement(@RequestBody boolean enable) {
 		return this.organizationMembershipService.enableCandidatureManagement(enable);
 	}
 
 	@CrossOrigin
+	@Scope("organization:write")
 	@PostMapping("/{organizationId}/candidature-management/candidate")
 	public void candidateToOrganization(@PathVariable String organizationId, @RequestBody String role) {
 		this.organizationMembershipService.candidateToOrganization(organizationId, role);
 	}
 
 	@CrossOrigin
+	@Scope("organization:read")
 	@GetMapping("/{organizationId}/candidature-management/{role}")
 	public OrganizationCandidatureData getOrganizationCandidatureData(@PathVariable String organizationId, @PathVariable String role) {
 		return this.organizationMembershipService.getOrganizationCandidatureData(organizationId, role);
@@ -128,6 +141,7 @@ public class LeafOrganizationMembershipController {
 
 	@CrossOrigin
 	@MandatoryOrganization
+	@Scope("organization:write")
 	@PostMapping("/selected/candidature-management/candidatures/{email}/accept")
 	public void acceptCandidature(@PathVariable String email) {
 		if (email == null || email.isBlank()) {
@@ -137,6 +151,7 @@ public class LeafOrganizationMembershipController {
 	}
 
 	@CrossOrigin
+	@Scope("organization:write")
 	@PostMapping("/selected/candidature-management/candidatures/{email}/decline")
 	public void declineCandidature(@PathVariable String email) {
 		if (email == null || email.isBlank()) {

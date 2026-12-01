@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 
 @RestController
@@ -31,6 +32,7 @@ public class LeafScheduledTaskController {
 	
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:tasks:read")
 	@GetMapping("/{id}")
 	public LeafScheduledTask findTaskById(@PathVariable String id) {
 		Optional<LeafScheduledTask> optTask = this.scheduledTaskRepository.findById(id);
@@ -42,6 +44,7 @@ public class LeafScheduledTaskController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:tasks:write")
 	@PostMapping("/{id}/execute")
 	public void executeTaskById(@PathVariable String id) {
 		Optional<LeafScheduledTask> optTask = this.scheduledTaskRepository.findById(id);
@@ -53,6 +56,7 @@ public class LeafScheduledTaskController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:tasks:write")
 	@PostMapping("/trigger")
 	public void trigger() {
 		this.scheduledTaskService.findAndExecuteScheduledTasks();

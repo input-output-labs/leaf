@@ -3,9 +3,11 @@ package fr.iolabs.leaf.authentication;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import javax.annotation.Resource;
@@ -81,6 +83,8 @@ public class LeafAccountService {
 	private ApplicationEventPublisher applicationEventPublisher;
 	@Autowired
 	private LeafNotificationService notificationService;
+	@Autowired
+	private LeafScopeService scopeService;
 
 	private static final Integer GENERATED_PASSWORD_LENGTH = 8;
 
@@ -302,6 +306,8 @@ public class LeafAccountService {
 	}
 
 	public JWT addPrivateToken(PrivateToken privateToken) {
+		this.validateScopes(privateToken.getScopes());
+
 		LeafAccount me = this.coreContext.getAccount();
 
 		String secretKey = StringHasher.hashString(System.currentTimeMillis() + me.getEmail());
@@ -319,6 +325,15 @@ public class LeafAccountService {
 		this.accountRepository.save(me);
 
 		return new JWT(jwt);
+	}
+
+	private void validateScopes(Set<String> scopes) {
+		if (scopes == null || scopes.isEmpty() || scopes.stream().anyMatch(scope -> scope == null || scope.isBlank())) {
+			throw new BadRequestException("At least one scope is required");
+		}
+		if (!new HashSet<>(this.scopeService.listScopes()).containsAll(scopes)) {
+			throw new BadRequestException("Unknown scope");
+		}
 	}
 
 	public LeafAccount revokePrivateToken(String name) {

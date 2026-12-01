@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.Scope;
 
 @RestController
 @RequestMapping("/api/statistics")
@@ -25,6 +26,7 @@ public class LeafStatisticsController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:statistics:read")
 	@GetMapping
 	public List<LeafStatistic> listStatistics() {
 		List<LeafStatistic> statistics = this.statisticsRepository.findAll().stream()

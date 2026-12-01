@@ -1,5 +1,6 @@
 package fr.iolabs.leaf.odoo;
 
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.odoo.contact.OdooContact;
 import fr.iolabs.leaf.odoo.contact.OdooContactService;
@@ -55,6 +56,7 @@ public class LeafOdooController {
 	private OdooStockQueryService odooStockQueryService;
 
 	@CrossOrigin
+	@Scope("odoo:read")
 	@GetMapping("/contacts")
 	public List<OdooContact> listContacts(
 		@RequestParam(name = "limit", required = false) Integer limit,
@@ -65,6 +67,7 @@ public class LeafOdooController {
 	}
 
 	@CrossOrigin
+	@Scope("odoo:write")
 	@PostMapping("/contacts")
 	public OdooContact createContact(@RequestBody OdooCreateContactRequest request) {
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
@@ -72,6 +75,7 @@ public class LeafOdooController {
 	}
 
 	@CrossOrigin
+	@Scope("odoo:read")
 	@GetMapping("/contacts/{id}")
 	public OdooContact getContact(@PathVariable("id") String id) {
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
@@ -83,6 +87,7 @@ public class LeafOdooController {
 	}
 
 	@CrossOrigin
+	@Scope("odoo:read")
 	@GetMapping("/opportunities")
 	public List<OdooOpportunity> listOpportunities(
 		@RequestParam(name = "limit", required = false) Integer limit,
@@ -96,6 +101,7 @@ public class LeafOdooController {
 	}
 
 	@CrossOrigin
+	@Scope("odoo:read")
 	@GetMapping("/products")
 	public List<OdooProduct> listProducts(@RequestParam(name = "limit", required = false) Integer limit) {
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
@@ -103,6 +109,7 @@ public class LeafOdooController {
 	}
 
 	@CrossOrigin
+	@Scope("odoo:read")
 	@PostMapping("/products/stock")
 	public List<OdooProductStock> readProductStock(@RequestBody OdooProductStockRequest request) {
 		List<Integer> productIds = request != null ? request.getProductIds() : List.of();
@@ -110,6 +117,7 @@ public class LeafOdooController {
 	}
 
 	@CrossOrigin
+	@Scope("odoo:write")
 	@PostMapping("/quotes")
 	public OdooQuote createQuote(@RequestBody OdooCreateQuoteRequest request) {
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
@@ -117,6 +125,7 @@ public class LeafOdooController {
 	}
 
 	@CrossOrigin
+	@Scope("odoo:read")
 	@GetMapping("/quotes/signed")
 	public List<OdooQuote> listQuotesSignedBetween(
 		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime from,
@@ -127,6 +136,7 @@ public class LeafOdooController {
 	}
 
 	@CrossOrigin
+	@Scope("odoo:read")
 	@GetMapping("/quotes/{id}")
 	public OdooQuote getQuoteById(@PathVariable("id") int id) {
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
@@ -134,6 +144,7 @@ public class LeafOdooController {
 	}
 
 	@CrossOrigin
+	@Scope("odoo:read")
 	@GetMapping("/invoices/{id}")
 	public OdooInvoice getInvoiceById(@PathVariable("id") int id) {
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
@@ -141,6 +152,7 @@ public class LeafOdooController {
 	}
 
 	@CrossOrigin
+	@Scope("odoo:read")
 	@GetMapping("/invoices/paid")
 	public List<OdooInvoice> listInvoicesPaidBetween(
 		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime from,
@@ -151,6 +163,7 @@ public class LeafOdooController {
 	}
 
 	@CrossOrigin
+	@Scope("odoo:read")
 	@GetMapping("/invoices/unpaid")
 	public List<OdooInvoice> listInvoicesUnpaidDuringPeriod(
 		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime from,

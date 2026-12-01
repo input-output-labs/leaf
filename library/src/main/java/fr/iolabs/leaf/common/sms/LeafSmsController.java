@@ -1,6 +1,7 @@
 package fr.iolabs.leaf.common.sms;
 
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.sms.model.LeafSmsTemplate;
 import fr.iolabs.leaf.common.sms.model.SmsRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,7 @@ public class LeafSmsController {
 
     @AdminOnly
     @CrossOrigin
+    @Scope("admin:messaging:write")
     @PostMapping("/templates/{id}/render")
     public ResponseEntity<String> generateSmsFromTemplate(@PathVariable String id, @RequestBody SmsRequest smsRequest) {
         if (smsRequest == null || id == null || smsRequest.getLanguage() == null || smsRequest.getPayload() == null) {
@@ -36,6 +38,7 @@ public class LeafSmsController {
 
     @AdminOnly
     @CrossOrigin
+    @Scope("admin:messaging:read")
     @GetMapping("/templates")
     public ResponseEntity<List<LeafSmsTemplate>> getAllTemplates() {
         List<LeafSmsTemplate> templates = this.smsTemplateRepository.findAll();
@@ -44,6 +47,7 @@ public class LeafSmsController {
 
     @AdminOnly
     @CrossOrigin
+    @Scope("admin:messaging:read")
     @GetMapping("/templates/{id}")
     public ResponseEntity<?> getTemplateById(@PathVariable String id) {
         Optional<LeafSmsTemplate> optionalTemplate = this.smsTemplateRepository.findById(id);
@@ -52,6 +56,7 @@ public class LeafSmsController {
 
     @AdminOnly
     @CrossOrigin
+    @Scope("admin:messaging:write")
     @PostMapping("/templates")
     public ResponseEntity<String> generateSMSTemplate(@RequestBody LeafSmsTemplate smsTemplate) {
         if (smsTemplate == null || smsTemplate.getId() == null ||  smsTemplate.getContentPerLanguage() == null || smsTemplate.getContentPerLanguage().isEmpty()) {

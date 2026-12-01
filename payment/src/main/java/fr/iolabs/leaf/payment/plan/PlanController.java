@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.organization.LeafOrganizationRepository;
 import fr.iolabs.leaf.organization.model.LeafOrganization;
@@ -42,12 +43,14 @@ public class PlanController {
 
 	@AdminOnly
 	@CrossOrigin
+	@Scope("admin:payment:read")
 	@GetMapping("/all")
 	public List<LeafPaymentPlan> fetchAllPlans() {
 		return this.planService.fetchPlans();
 	}
 
 	@CrossOrigin
+	@Scope("payment:write")
 	@PostMapping("/selected")
 	public LeafPaymentPlan selectPlan(@RequestBody() LeafPaymentPlan selectedPlan) {
 		return this.planService.selectPlan(selectedPlan);
@@ -55,6 +58,7 @@ public class PlanController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:payment:write")
 	@PostMapping("/tier-selection")
 	public LeafPaymentPlan selectPlanForTier(@RequestBody() LeafPaymentPlanTierSelection paymentPlanTierSelection) {
 		Optional<LeafOrganization> optOrganization = organizationRepository.findById(paymentPlanTierSelection.getOrganizationId());
@@ -65,6 +69,7 @@ public class PlanController {
 	}
 
 	@CrossOrigin
+	@Scope("payment:read")
 	@GetMapping("/selected")
 	public LeafPaymentPlanInfo getSelectedPlan() {
 		return this.planService.getSelectedPlan();
@@ -72,6 +77,7 @@ public class PlanController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:payment:read")
 	@GetMapping("/selected/{id}")
 	public LeafPaymentPlanInfo getSelectedPlanById(@PathVariable("id") String id) {
 		return this.planService.getSelectedPlanById(id);
@@ -79,12 +85,14 @@ public class PlanController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:payment:write")
 	@PostMapping("/selected/{id}/features")
 	public LeafPaymentPlan updateSelectedPlanFeaturesById(@PathVariable("id") String id, @RequestBody List<LeafPaymentPlanFeature> updatedFeatures) {
 		return this.planService.updateSelectedPlanFeaturesById(id, updatedFeatures);
 	}
 
 	@CrossOrigin
+	@Scope("payment:write")
 	@PostMapping("/paymentmethod")
 	public Map<String, String> checkoutPaymentMethod() {
 		return this.planService.checkoutPaymentMethod();

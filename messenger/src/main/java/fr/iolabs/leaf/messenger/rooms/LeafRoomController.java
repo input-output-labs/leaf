@@ -3,6 +3,7 @@ package fr.iolabs.leaf.messenger.rooms;
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.authentication.LeafAccountRepository;
 import fr.iolabs.leaf.authentication.model.LeafAccount;
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.common.errors.UnauthorizedException;
@@ -31,12 +32,14 @@ public class LeafRoomController {
 	private LeafAccountRepository accountRepository;
 
 	@CrossOrigin
+	@Scope("messenger:read")
 	@GetMapping
 	public List<Room> listAllRooms() {
 		return this.roomRepository.findAll();
 	}
 
 	@CrossOrigin
+	@Scope("messenger:read")
 	@GetMapping(path = "/{id}")
 	public Room findRoomById(@PathVariable String id) {
 		Optional<Room> room = this.roomRepository.findById(id);
@@ -47,6 +50,7 @@ public class LeafRoomController {
 	}
 
 	@CrossOrigin
+	@Scope("messenger:write")
 	@PostMapping
 	public Room createRoom(@RequestBody Room from) {
 		if (Strings.isBlank(from.getName())) {
@@ -73,6 +77,7 @@ public class LeafRoomController {
 	}
 
 	@CrossOrigin
+	@Scope("messenger:write")
 	@PatchMapping(path = "/{id}")
 	public Room updateRoom(@PathVariable String id, @RequestBody Room from) {
 		Room room = this.findRoomById(id);
@@ -85,6 +90,7 @@ public class LeafRoomController {
 	}
 
 	@CrossOrigin
+	@Scope("messenger:write")
 	@DeleteMapping(path = "/{id}")
 	public void deleteRoom(@PathVariable String id) {
 		Room room = this.findRoomById(id);

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import fr.iolabs.leaf.admin.whitelisting.AuthorizedEmail;
 import fr.iolabs.leaf.admin.whitelisting.WhitelistingService;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.Scope;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -30,6 +31,7 @@ public class LeafAdminController {
 
 	@AdminOnly
 	@CrossOrigin
+	@Scope("admin:access:read")
 	@GetMapping("/authorizedemails")
 	public List<AuthorizedEmail> listAllAuthorizedEmails() {
 		return this.whitelistingService.listAllAuthorizedEmails();
@@ -37,6 +39,7 @@ public class LeafAdminController {
 
 	@AdminOnly
 	@CrossOrigin
+	@Scope("admin:access:write")
 	@PostMapping("/authorizedemails")
 	public ResponseEntity<Void> addAuthorizedEmails(@RequestBody List<String> emails) {
 		List<AuthorizedEmail> authorizedEmails = getEmails(emails);
@@ -47,6 +50,7 @@ public class LeafAdminController {
 
 	@AdminOnly
 	@CrossOrigin
+	@Scope("admin:access:write")
 	@PostMapping("/authorizedemails/remove")
 	public ResponseEntity<Void> removeAuthorizedEmails(@RequestBody List<String> emails) {
 		List<AuthorizedEmail> authorizedEmails = getEmails(emails);
@@ -61,6 +65,7 @@ public class LeafAdminController {
 
 	@AdminOnly
 	@CrossOrigin
+	@Scope("admin:access:read")
 	@GetMapping("/admins")
 	public List<String> listAllAdminsEmail() {
 		return this.adminService.listAllAdminsEmail();
@@ -68,6 +73,7 @@ public class LeafAdminController {
 
 	@AdminOnly
 	@CrossOrigin
+	@Scope("admin:access:write")
 	@PostMapping("/admins")
 	public ResponseEntity<Void> addAdmin(@RequestBody String newAdminAccountId) {
 		this.adminService.addAdmin(newAdminAccountId);
@@ -76,6 +82,7 @@ public class LeafAdminController {
 
 	@AdminOnly
 	@CrossOrigin
+	@Scope("admin:access:write")
 	@DeleteMapping("/admins/{email:.*}")
 	public ResponseEntity<Void> removeAdmin(@PathVariable String email) {
 		this.adminService.removeAdmin(email);

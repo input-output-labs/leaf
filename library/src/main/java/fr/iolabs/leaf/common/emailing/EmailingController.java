@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.authentication.LeafAccountRepository;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.emailing.models.BatchCreationAction;
 import fr.iolabs.leaf.common.emailing.models.BatchCreationTestingReport;
 import fr.iolabs.leaf.common.emailing.models.EmailingBatch;
@@ -54,6 +55,7 @@ public class EmailingController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:messaging:read")
 	@GetMapping("/categories")
 	public List<LeafEmailingCategory> findAllCategories() {
 		List<LeafEmailingCategory> categories = new ArrayList<LeafEmailingCategory>();
@@ -70,6 +72,7 @@ public class EmailingController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:messaging:read")
 	@GetMapping("/categories/{id}")
 	private LeafEmailingCategory findCategoryById(String id) {
 		if ("0".equals(id)) {
@@ -87,6 +90,7 @@ public class EmailingController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:messaging:write")
 	@PostMapping("/categories")
 	public LeafEmailingCategory createCategory(@RequestBody LeafEmailingCategory newCategory) {
 		return this.emailingCategoryRepository.insert(newCategory);
@@ -94,6 +98,7 @@ public class EmailingController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:messaging:write")
 	@PutMapping("/categories/{id}")
 	public LeafEmailingCategory updateCategory(@PathVariable String id, @RequestBody LeafEmailingCategory newCategory) {
 		if ("0".equals(id)) {
@@ -107,6 +112,7 @@ public class EmailingController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:messaging:write")
 	@DeleteMapping("/categories/{id}")
 	public LeafEmailingCategory deleteCategory(@PathVariable String id) {
 		if ("0".equals(id)) {
@@ -119,6 +125,7 @@ public class EmailingController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:messaging:read")
 	@GetMapping("/batch")
 	public List<LeafEmailingCategory> findAllBatches() {
 		List<LeafEmailingCategory> categories = new ArrayList<LeafEmailingCategory>();
@@ -132,6 +139,7 @@ public class EmailingController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:messaging:write")
 	@PostMapping("/batch/test")
 	public BatchCreationTestingReport testEmailBatch(@RequestBody BatchCreationAction batchCreationAction) {
 		BatchCreationTestingReport report = generateReportObject(batchCreationAction);
@@ -150,6 +158,7 @@ public class EmailingController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:messaging:write")
 	@PostMapping("/batch")
 	public EmailingBatch createEmailBatch(@RequestBody BatchCreationAction batchCreationAction) {
 		BatchCreationTestingReport report = generateReportObject(batchCreationAction);

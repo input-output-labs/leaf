@@ -1,8 +1,10 @@
 package fr.iolabs.leaf.authentication;
 
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import javax.annotation.Resource;
 import javax.annotation.security.PermitAll;
@@ -32,6 +34,7 @@ import fr.iolabs.leaf.common.annotations.LeafCustomAuthorization;
 import fr.iolabs.leaf.common.annotations.LeafEligibilityCheck;
 import fr.iolabs.leaf.common.annotations.MandatoryOrganization;
 import fr.iolabs.leaf.common.annotations.PermitWithXApiKey;
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.UnauthorizedException;
 
@@ -83,7 +86,7 @@ public class AuthInterceptor extends HandlerInterceptorAdapter {
 					throw new UnauthorizedException(event.getError());
 				}
 			} else {
-				this.findConnectedAccount(request);
+				this.findConnectedAccount(request, method);
 				if (!permitAll) {
 					if (permitWithXApiKey) {
 					      boolean noGloballyDefinedAPIKey = this.xApiKey == null || this.xApiKey.isBlank();
@@ -144,7 +147,7 @@ public class AuthInterceptor extends HandlerInterceptorAdapter {
 		return false;
 	}
 
-	private void findConnectedAccount(HttpServletRequest request) {
+	private void findConnectedAccount(HttpServletRequest request, HandlerMethod method) {
 		String token = findToken(request, AUTHORIZATION);
 		String organizationId = findToken(request, ORGANIZATION);
 
@@ -168,12 +171,30 @@ public class AuthInterceptor extends HandlerInterceptorAdapter {
 				}
 			} else if (tokenService.isPrivateTokenJWT(token)) {
 				PrivateToken privateToken = tokenService.getPrivateTokenFromPrivateTokenJWT(token);
-				String hashSecretKey = StringHasher.hashString(privateToken.getSecretKey());
-				boolean oneAccountTokenIsMatching = account.get().getAuthentication().getPrivateTokens().stream()
-						.anyMatch(aToken -> hashSecretKey.equals(aToken.getSecretKey()));
-
-				if (!oneAccountTokenIsMatching) {
+				if (privateToken == null || privateToken.getSecretKey() == null) {
 					return;
+				}
+				String hashSecretKey = StringHasher.hashString(privateToken.getSecretKey());
+				Optional<PrivateToken> matchingToken = account.get().getAuthentication().getPrivateTokens().stream()
+						.filter(aToken -> hashSecretKey.equals(aToken.getSecretKey()))
+						.findFirst();
+
+				if (matchingToken.isEmpty()) {
+					return;
+				}
+
+				LocalDate expiration = matchingToken.get().getExpiration();
+				if (expiration != null && expiration.isBefore(LocalDate.now())) {
+					throw new UnauthorizedException("Access token expired");
+				}
+
+				Scope requiredScope = method.getMethodAnnotation(Scope.class);
+				if (requiredScope == null) {
+					throw new UnauthorizedException("Access token scope rejected");
+				}
+				Set<String> grantedScopes = matchingToken.get().getScopes();
+				if (grantedScopes == null || !grantedScopes.contains(requiredScope.value())) {
+					throw new UnauthorizedException("Access token scope rejected");
 				}
 			}
 

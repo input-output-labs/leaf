@@ -1,6 +1,7 @@
 package fr.iolabs.leaf.messenger.rooms.messages;
 
 import fr.iolabs.leaf.LeafContext;
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.messenger.rooms.Room;
 import fr.iolabs.leaf.messenger.rooms.LeafRoomController;
@@ -28,6 +29,7 @@ public class LeafMessageController {
     private RoomRepository roomRepository;
 
     @CrossOrigin
+    @Scope("messenger:read")
     @GetMapping(path="/messages")
     public List<Message> listAllMessages(@PathVariable String roomId) {
         Room room = this.roomController.findRoomById(roomId);
@@ -35,6 +37,7 @@ public class LeafMessageController {
     }
 
     @CrossOrigin
+    @Scope("messenger:read")
     @GetMapping(path="/messages/{messageId}")
     public Message findMessage(@PathVariable String roomId, @PathVariable String messageId) {
         Room room = this.roomController.findRoomById(roomId);
@@ -50,6 +53,7 @@ public class LeafMessageController {
     }
 
     @CrossOrigin
+    @Scope("messenger:write")
     @PostMapping(path="/messages")
     public Message createMessage(@PathVariable String roomId, @RequestBody Message from) {
         Room room = this.roomController.findRoomById(roomId);
@@ -71,6 +75,7 @@ public class LeafMessageController {
     }
 
     @CrossOrigin
+    @Scope("messenger:write")
     @PatchMapping(path = "/messages/{messageId}")
     public Message updateMessage(@PathVariable String roomId, @PathVariable String messageId, @RequestBody Message from) {
         Room room = this.roomController.findRoomById(roomId);
@@ -95,6 +100,7 @@ public class LeafMessageController {
     }
 
     @CrossOrigin
+    @Scope("messenger:write")
     @DeleteMapping(path = "/messages/{messageId}")
     public void deleteMessage(@PathVariable String roomId, @PathVariable String messageId) {
         Room room = this.roomController.findRoomById(roomId);

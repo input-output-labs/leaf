@@ -1,7 +1,8 @@
 package fr.iolabs.leaf.authentication.model.authentication;
 
 import java.time.LocalDate;
-import java.util.Objects;
+import java.util.HashSet;
+import java.util.Set;
 
 public class PrivateToken {
 
@@ -10,6 +11,7 @@ public class PrivateToken {
     private LocalDate expiration;
     private String accountId;
     private String secretKey;
+    private Set<String> scopes;
 
     public PrivateToken() {
         this(null, null,null,null);
@@ -20,6 +22,7 @@ public class PrivateToken {
         this.accountId = accountId;
         this.expiration = expiration;
         this.secretKey = secretKey;
+        this.scopes = new HashSet<>();
     }
 
     public PrivateToken(PrivateToken from) {
@@ -28,20 +31,8 @@ public class PrivateToken {
         this.expiration = from.expiration;
         this.accountId = from.accountId;
         this.secretKey = from.secretKey;
+        this.scopes = from.scopes == null ? new HashSet<>() : new HashSet<>(from.scopes);
 	}
-
-	@Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        PrivateToken that = (PrivateToken) o;
-        return Objects.equals(secretKey, that.secretKey);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(secretKey);
-    }
 
     public String getName() {
         return name;
@@ -82,5 +73,13 @@ public class PrivateToken {
 
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
+    }
+
+    public Set<String> getScopes() {
+        return scopes;
+    }
+
+    public void setScopes(Set<String> scopes) {
+        this.scopes = scopes;
     }
 }

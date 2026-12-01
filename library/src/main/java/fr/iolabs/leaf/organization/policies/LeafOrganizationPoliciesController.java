@@ -1,6 +1,7 @@
 package fr.iolabs.leaf.organization.policies;
 
 import fr.iolabs.leaf.common.annotations.LeafEligibilityCheck;
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.organization.membership.actions.AddRoleToOrganizationAction;
 import fr.iolabs.leaf.organization.model.LeafOrganization;
@@ -18,6 +19,7 @@ public class LeafOrganizationPoliciesController {
 
 	@CrossOrigin
 	@LeafEligibilityCheck({"managePolicies"})
+	@Scope("organization:write")
 	@PostMapping("/roles")
 	public LeafOrganization createNewRole(@RequestBody AddRoleToOrganizationAction action) {
 		String newRoleName = action.getName();
@@ -29,6 +31,7 @@ public class LeafOrganizationPoliciesController {
 
 	@CrossOrigin
 	@LeafEligibilityCheck({"managePolicies"})
+	@Scope("organization:write")
 	@PutMapping("/roles/{roleName}")
 	public LeafOrganization updateRole(@PathVariable String roleName, @RequestBody OrganizationRole role) {
 		if (roleName == null || roleName.isBlank()) {
@@ -39,6 +42,7 @@ public class LeafOrganizationPoliciesController {
 
 	@CrossOrigin
 	@LeafEligibilityCheck({"managePolicies"})
+	@Scope("organization:write")
 	@DeleteMapping("/roles/{roleName}")
 	public LeafOrganization deleteRole(@PathVariable String roleName) {
 		if (roleName == null || roleName.isBlank()) {

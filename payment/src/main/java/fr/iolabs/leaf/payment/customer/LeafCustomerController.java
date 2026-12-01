@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.stripe.exception.StripeException;
 
 import fr.iolabs.leaf.LeafContext;
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.payment.PaymentModule;
 
 @RestController
@@ -25,6 +26,7 @@ public class LeafCustomerController {
 	private LeafCustomerService customerService;
 
 	@CrossOrigin
+	@Scope("payment:write")
 	@PostMapping("/paymentmethod")
 	public Map<String, String> checkoutPaymentMethod() throws StripeException {
 		PaymentModule paymentModule = this.customerService.getMyPaymentModule(true);

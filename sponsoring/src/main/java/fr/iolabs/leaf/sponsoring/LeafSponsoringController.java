@@ -6,6 +6,7 @@ import fr.iolabs.leaf.authentication.model.profile.LeafAccountProfile;
 import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
 import fr.iolabs.leaf.common.LeafModuleService;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.common.errors.UnauthorizedException;
@@ -44,6 +45,7 @@ public class LeafSponsoringController {
 	private ApplicationEventPublisher applicationEventPublisher;
 
 	@CrossOrigin
+	@Scope("account:write")
 	@PostMapping(path = "/me/sponsoring/sponsor")
 	public LeafAccount setSponsor(@RequestBody SetSponsorAction setSponsorAction) {
 		if (Strings.isBlank(setSponsorAction.getSponsorId())) {
@@ -86,6 +88,7 @@ public class LeafSponsoringController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:account:write")
 	@PostMapping(path = "/{accountId}/sponsoring/sponsorcode")
 	public LeafAccount updateSponsorCode(@PathVariable String accountId, @RequestBody SetSponsorCodeAction setSponsorCodeAction) {
 		Optional<LeafAccount> existingAccountWithSponsorCode = this.sponsoringAccountRepository.findAccountBySponsorCode(setSponsorCodeAction.getSponsorCode());
@@ -104,6 +107,7 @@ public class LeafSponsoringController {
 	}
 
 	@CrossOrigin
+	@Scope("account:read")
 	@GetMapping(path = "/me/sponsoring")
 	public SponsoringProfiles getSponsoringProfiles() {
 		Sponsoring mySponsoring = this.moduleService.get(Sponsoring.class);

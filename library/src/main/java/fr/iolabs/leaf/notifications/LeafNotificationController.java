@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.LeafContext;
+import fr.iolabs.leaf.common.annotations.Scope;
 
 @RestController
 @RequestMapping("/api/notifications")
@@ -27,6 +28,7 @@ public class LeafNotificationController {
 	private LeafNotificationRepository notificationRepository;
 
 	@CrossOrigin
+	@Scope("account:read")
 	@GetMapping("/mine")
 	public List<LeafNotification> listMyNotifications() {
 		return this.notificationRepository.findUINotificationPerAccountAndStatus(coreContext.getAccount().getId(),
@@ -39,6 +41,7 @@ public class LeafNotificationController {
 	}
 
 	@CrossOrigin
+	@Scope("account:write")
 	@PostMapping("/seen")
 	public List<LeafNotification> setNotificationsAsSeen(@RequestBody List<String> ids) {
 		Iterable<LeafNotification> existingNotifications = this.notificationRepository.findAllById(ids);

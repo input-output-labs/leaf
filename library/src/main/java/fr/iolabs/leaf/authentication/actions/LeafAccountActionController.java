@@ -10,11 +10,13 @@ import javax.annotation.security.PermitAll;
 
 import fr.iolabs.leaf.authentication.LeafAccountRepository;
 import fr.iolabs.leaf.authentication.LeafAccountService;
+import fr.iolabs.leaf.authentication.LeafScopeService;
 import fr.iolabs.leaf.authentication.model.*;
 import fr.iolabs.leaf.authentication.model.authentication.PrivateToken;
 import fr.iolabs.leaf.authentication.model.profile.LeafAccountProfile;
 import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.common.errors.UnauthorizedException;
@@ -41,6 +43,9 @@ public class LeafAccountActionController {
 	@Autowired
 	private LeafPrivacyService privacyHelper;
 
+	@Autowired
+	private LeafScopeService scopeService;
+
 	@CrossOrigin
 	@PermitAll
 	@PostMapping
@@ -64,36 +69,49 @@ public class LeafAccountActionController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:account:write")
 	@DeleteMapping("/{accountId}")
 	public void deleteUser(@PathVariable String accountId) {
 		this.accountService.deleteUser(accountId);
 	}
 
 	@CrossOrigin
+	@Scope("account:write")
 	@PostMapping("/me/password")
 	public LeafAccount changePassword(@RequestBody ChangePasswordAction passwordChanger) {
 		return this.privacyHelper.protectAccount(this.accountService.changePassword(passwordChanger));
 	}
 
 	@CrossOrigin
+	@Scope("account:read")
+	@GetMapping("/scopes")
+	public List<String> listScopes() {
+		return this.scopeService.listScopes();
+	}
+
+	@CrossOrigin
+	@Scope("account:write")
 	@PostMapping("/me/privatetokens")
 	public JWT addPrivateToken(@RequestBody PrivateToken privateToken) {
 		return this.accountService.addPrivateToken(privateToken);
 	}
 
 	@CrossOrigin
+	@Scope("account:write")
 	@DeleteMapping("/me/privatetokens/{name}")
 	public LeafAccount revokePrivateToken(@PathVariable String name) {
 		return this.privacyHelper.protectAccount(this.accountService.revokePrivateToken(name));
 	}
 
 	@CrossOrigin
+	@Scope("account:write")
 	@PostMapping("/me/username")
 	public LeafAccount changeName(@RequestBody String newName) {
 		return this.privacyHelper.protectAccount(this.accountService.changeName(newName));
 	}
 
 	@CrossOrigin
+	@Scope("account:write")
 	@PostMapping("/me/profile")
 	public LeafAccount updateProfile(@RequestBody LeafAccountProfile profile) {
 		if (!profile.isValid()) {
@@ -103,24 +121,28 @@ public class LeafAccountActionController {
 	}
 
 	@CrossOrigin
+	@Scope("account:write")
 	@PostMapping("/me/avatar")
 	public LeafAccount changeAvatarUrl(@RequestBody String newAvatarUrl) {
 		return this.privacyHelper.protectAccount(this.accountService.changeAvatarUrl(newAvatarUrl));
 	}
 
 	@CrossOrigin
+	@Scope("account:write")
 	@PostMapping("/me/legal-notice")
 	public LeafAccount acceptLegalNotice() {
 		return this.privacyHelper.protectAccount(this.accountService.acceptLegalNotice());
 	}
 
 	@CrossOrigin
+	@Scope("account:write")
 	@PostMapping("/me/verification")
 	public LeafAccount accountVerification(@RequestBody AccountVerification accountVerification) {
 		return this.privacyHelper.protectAccount(this.accountService.accountVerification(accountVerification));
 	}
 
 	@CrossOrigin
+	@Scope("account:write")
 	@PostMapping("/me/verification/email/send")
 	public LeafAccount sendEmailVerificationCode() {
 		return this.privacyHelper.protectAccount(this.accountService.sendEmailVerificationCode());
@@ -170,6 +192,7 @@ public class LeafAccountActionController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:account:write")
 	@PostMapping("/{accountId}/genericData")
 	public LeafAccount updateGenericData(@PathVariable String accountId, @RequestBody Map<String, String> genericData) {
 		Optional<LeafAccount> optAccount = this.accountRepository.findById(accountId);
@@ -191,6 +214,7 @@ public class LeafAccountActionController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:account:write")
 	@PostMapping("/{accountId}/flags")
 	public LeafAccount updateFlags(@PathVariable String accountId, @RequestBody List<String> flags) {
 		Optional<LeafAccount> optAccount = this.accountRepository.findById(accountId);

@@ -9,6 +9,7 @@ import fr.iolabs.leaf.authentication.LeafAccountService;
 import fr.iolabs.leaf.authentication.model.*;
 import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.Scope;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -41,6 +42,7 @@ public class LeafAccountReadController {
 	@CrossOrigin
 	@GetMapping("/all")
 	@AdminOnly
+	@Scope("admin:account:read")
 	public List<LeafAccount> listUsers() {
 		List<LeafAccount> accounts = this.accountRepository.findAll();
 		return this.privacyHelper.protectAccounts(accounts);
@@ -49,11 +51,13 @@ public class LeafAccountReadController {
 	@CrossOrigin
 	@PostMapping("/search")
 	@AdminOnly
+	@Scope("admin:account:read")
 	public AccountSearchResponse searchUsers(@RequestBody AccountSearchCriteria criteria) {
 		return this.accountService.search(criteria);
 	}
 
 	@CrossOrigin
+	@Scope("account:read")
 	@GetMapping("/me")
 	public LeafAccount getUser() {
 		LeafAccount me = this.coreContext.getAccount();
@@ -62,6 +66,7 @@ public class LeafAccountReadController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:account:read")
 	@GetMapping("/autocomplete")
 	public List<LeafAccount> autocomplete(@RequestParam("input") String input) {
 		return this.privacyHelper

@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.annotations.MandatoryOrganization;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
@@ -48,12 +49,14 @@ public class LeafServiceController {
      */
     @AdminOnly
     @CrossOrigin
+    @Scope("admin:payment:write")
     @PostMapping
     public LeafService createService(@RequestBody LeafService leafService) {
         return leafServiceService.createService(leafService);
     }
     
     @CrossOrigin
+    @Scope("payment:read")
     @GetMapping("/options")
     public List<LeafService> listAvailableServices() {
         return leafServiceService.fetchAvailableServices();
@@ -64,6 +67,7 @@ public class LeafServiceController {
      */
     @AdminOnly
     @CrossOrigin
+    @Scope("admin:payment:read")
     @GetMapping("/{id}")
     public LeafService getServiceById(@PathVariable String id) {
         return leafServiceService.getServiceById(id);
@@ -74,6 +78,7 @@ public class LeafServiceController {
      */
     @AdminOnly
     @CrossOrigin
+    @Scope("admin:payment:write")
     @PutMapping("/{id}")
     public LeafService updateService(@PathVariable String id, @RequestBody LeafService updatedService) {
         return leafServiceService.updateService(id, updatedService);
@@ -84,6 +89,7 @@ public class LeafServiceController {
      */
     @AdminOnly
     @CrossOrigin
+    @Scope("admin:payment:write")
     @DeleteMapping("/{id}")
     public void deleteService(@PathVariable String id) {
         leafServiceService.deleteService(id);
@@ -93,6 +99,7 @@ public class LeafServiceController {
      * Get all services for a specific organization
      */
     @CrossOrigin
+    @Scope("payment:read")
     @GetMapping("/organization/{organizationId}")
     public List<LeafService> getServicesByOrganization(@PathVariable String organizationId) {
     	Optional<LeafOrganization> optOrganization = this.leafOrganizationRepository.findById(organizationId);
@@ -113,6 +120,7 @@ public class LeafServiceController {
      */
     @CrossOrigin
     @MandatoryOrganization
+    @Scope("payment:read")
     @GetMapping("/my-organization")
     public List<LeafService> getMyOrganizationServices() {
         return leafServiceService.getServicesByAttachment(PlanAttachment.ORGANIZATION, coreContext.getOrganization().getId());
@@ -122,6 +130,7 @@ public class LeafServiceController {
      * Get all services for the current user
      */
     @CrossOrigin
+    @Scope("payment:read")
     @GetMapping("/my-account")
     public List<LeafService> getMyAccountServices() {
         return leafServiceService.getServicesByAttachment(PlanAttachment.USER, coreContext.getAccount().getId());
@@ -132,6 +141,7 @@ public class LeafServiceController {
      */
     @AdminOnly
     @CrossOrigin
+    @Scope("admin:payment:read")
     @GetMapping("/search")
     public List<LeafService> getServicesByKeyAndAttachment(
             @RequestParam String key,
@@ -145,6 +155,7 @@ public class LeafServiceController {
      */
     @AdminOnly
     @CrossOrigin
+    @Scope("admin:payment:read")
     @GetMapping
     public List<LeafService> getAllServices() {
         return leafServiceService.getAllServices();

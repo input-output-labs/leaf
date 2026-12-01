@@ -4,6 +4,7 @@ import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.authentication.model.LeafAccount;
 import fr.iolabs.leaf.authentication.model.profile.LeafAccountProfile;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.eligibilities.LeafEligibility;
 import fr.iolabs.leaf.eligibilities.LeafOrganizationEligibilitiesComposer;
@@ -44,6 +45,7 @@ public class LeafOrganizationController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:organization:read")
 	@GetMapping
 	public List<LeafOrganization> listOrganizations(
 			@RequestParam(required = false) String nameFilter,
@@ -53,6 +55,7 @@ public class LeafOrganizationController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:organization:read")
 	@PostMapping("/search")
 	public OrganizationSearchResponse searchOrganizations(
 			@RequestBody(required = false) OrganizationSearchCriteria criteria) {
@@ -61,6 +64,7 @@ public class LeafOrganizationController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:organization:write")
 	@PostMapping
 	public LeafOrganization createOrganization(@RequestBody CreateOrganizationAction action) {
 		return this.organizationService.create(action);
@@ -110,6 +114,7 @@ public class LeafOrganizationController {
 	}
 
 	@CrossOrigin
+	@Scope("organization:read")
 	@GetMapping("/mine")
 	public Iterable<LeafOrganization> listMyOrganizations() {
 		return this
@@ -117,12 +122,14 @@ public class LeafOrganizationController {
 	}
 
 	@CrossOrigin
+	@Scope("organization:read")
 	@GetMapping("/{organizationId}")
 	public LeafOrganization getOrganizationById(@PathVariable String organizationId) {
 		return this.protectOrganization(this.organizationService.getById(organizationId).orElseThrow(NotFoundException::new));
 	}
 
 	@CrossOrigin
+	@Scope("organization:write")
 	@PostMapping("/{organizationId}/profile")
 	public LeafOrganization updateProfile(@PathVariable String organizationId,
 			@RequestBody LeafAccountProfile profile) {
@@ -131,6 +138,7 @@ public class LeafOrganizationController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:organization:write")
 	@PostMapping("/{organizationId}/genericData")
 	public LeafOrganization updateGenericData(@PathVariable String organizationId, @RequestBody Map<String, String> genericData) {
 		Optional<LeafOrganization> optOrganization = this.organizationRepository.findById(organizationId);
@@ -152,6 +160,7 @@ public class LeafOrganizationController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:organization:write")
 	@PostMapping("/{organizationId}/flags")
 	public LeafOrganization updateFlags(@PathVariable String organizationId, @RequestBody List<String> flags) {
 		Optional<LeafOrganization> optOrganization = this.organizationRepository.findById(organizationId);
@@ -166,6 +175,7 @@ public class LeafOrganizationController {
 
 	@CrossOrigin
 	@AdminOnly
+	@Scope("admin:organization:write")
 	@PostMapping("/all/policies/refresh")
 	public void refreshAllOrganizationsPolicies() {
 		List<LeafOrganization> all = this.organizationRepository.findAll();
