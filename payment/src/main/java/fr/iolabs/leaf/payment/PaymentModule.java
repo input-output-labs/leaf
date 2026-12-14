@@ -15,6 +15,7 @@ public class PaymentModule {
 		public String period;
 	}
 	private String stripeCustomerId;
+	private String odooPartnerId;
 	private PaymentMethod defaultPaymentMethod;
 	private int freeTrialRemaining;
 	private LeafPaymentPlan selectedPlan;
@@ -50,6 +51,14 @@ public class PaymentModule {
 
 	public void setStripeCustomerId(String stripeCustomerId) {
 		this.stripeCustomerId = stripeCustomerId;
+	}
+
+	public String getOdooPartnerId() {
+		return odooPartnerId;
+	}
+
+	public void setOdooPartnerId(String odooPartnerId) {
+		this.odooPartnerId = odooPartnerId;
 	}
 
 	public PaymentMethod getDefaultPaymentMethod() {

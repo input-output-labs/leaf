@@ -284,7 +284,12 @@ public class StripeService {
 
 	private Map<String, Object> createPaymentIntentData(PaymentIntentData paymentIntentData) {
 		Map<String, Object> paymentIntentMap = new HashMap<>();
-		paymentIntentMap.put("capture_method", paymentIntentData.getCaptureMethod());
+		if (paymentIntentData.getCaptureMethod() != null) {
+			paymentIntentMap.put("capture_method", paymentIntentData.getCaptureMethod());
+		}
+		if (paymentIntentData.getMetadata() != null && !paymentIntentData.getMetadata().isEmpty()) {
+			paymentIntentMap.put("metadata", paymentIntentData.getMetadata());
+		}
 		return paymentIntentMap;
 	}
 
