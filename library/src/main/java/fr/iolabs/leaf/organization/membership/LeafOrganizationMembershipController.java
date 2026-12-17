@@ -1,7 +1,6 @@
 package fr.iolabs.leaf.organization.membership;
 
 import fr.iolabs.leaf.authentication.model.LeafAccount;
-import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.pagination.PaginationResponse;
@@ -27,9 +26,6 @@ import org.springframework.web.bind.annotation.*;
 public class LeafOrganizationMembershipController {
 
 	@Autowired
-	private LeafPrivacyService leafPrivacyService;
-	
-	@Autowired
 	private LeafOrganizationMembershipService organizationMembershipService;
 
 	@CrossOrigin
@@ -49,10 +45,7 @@ public class LeafOrganizationMembershipController {
 			@PathVariable String organizationId,
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {
-		return ListWindow.apply(
-				this.leafPrivacyService.protectAccounts(this.organizationMembershipService.listUsers(organizationId)),
-				limit,
-				offset);
+		return ListWindow.apply(this.organizationMembershipService.listUsers(organizationId), limit, offset);
 	}
 
 	@CrossOrigin

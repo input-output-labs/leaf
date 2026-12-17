@@ -7,7 +7,6 @@ import javax.annotation.Resource;
 import fr.iolabs.leaf.authentication.LeafAccountRepository;
 import fr.iolabs.leaf.authentication.LeafAccountService;
 import fr.iolabs.leaf.authentication.model.*;
-import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.pagination.ListWindow;
@@ -38,9 +37,6 @@ public class LeafAccountReadController {
 	@Autowired
 	private LeafAccountService accountService;
 
-	@Autowired
-	private LeafPrivacyService privacyHelper;
-
 	@CrossOrigin
 	@GetMapping("/all")
 	@AdminOnly
@@ -49,7 +45,7 @@ public class LeafAccountReadController {
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {
 		List<LeafAccount> accounts = this.accountRepository.findAll();
-		return ListWindow.apply(this.privacyHelper.protectAccounts(accounts), limit, offset);
+		return ListWindow.apply(accounts, limit, offset);
 	}
 
 	@CrossOrigin
@@ -65,7 +61,7 @@ public class LeafAccountReadController {
 	@GetMapping("/me")
 	public LeafAccount getUser() {
 		LeafAccount me = this.coreContext.getAccount();
-		return this.privacyHelper.protectAccount(me);
+		return me;
 	}
 
 	@CrossOrigin
@@ -78,8 +74,8 @@ public class LeafAccountReadController {
 		int resolvedLimit = ListWindow.resolveLimit(limit);
 		int resolvedOffset = ListWindow.resolveOffset(offset);
 		long total = this.accountRepository.countByUsernameLike(input);
-		List<LeafAccount> accounts = this.privacyHelper.protectAccounts(this.accountRepository
-				.findByUsernameLike(input, PageRequest.of(0, resolvedOffset + resolvedLimit)));
+		List<LeafAccount> accounts = this.accountRepository
+				.findByUsernameLike(input, PageRequest.of(0, resolvedOffset + resolvedLimit));
 		if (resolvedOffset >= accounts.size()) {
 			return PaginationResponse.of(List.of(), total, resolvedLimit, resolvedOffset);
 		}

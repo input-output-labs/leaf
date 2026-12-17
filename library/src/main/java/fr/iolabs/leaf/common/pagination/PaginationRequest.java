@@ -3,14 +3,14 @@ package fr.iolabs.leaf.common.pagination;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 
 /**
- * Paramètres limit / offset du guide REST. Défaut 20, maximum 100.
+ * Paramètres limit / offset du guide REST. Défaut 20, maximum 500.
  * Une valeur absente prend le défaut. Une valeur invalide lève BadRequestException.
  * Les listes historiques utilisent {@link ListWindow} : un limit absent y vaut 20.
  */
 public class PaginationRequest {
 
 	public static final int DEFAULT_LIMIT = 20;
-	public static final int MAX_LIMIT = 100;
+	public static final int MAX_LIMIT = 500;
 
 	private final int limit;
 	private final int offset;

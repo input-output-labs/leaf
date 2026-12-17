@@ -24,7 +24,6 @@ import fr.iolabs.leaf.authentication.actions.RegistrationAction;
 import fr.iolabs.leaf.authentication.actions.ResetPasswordAction;
 import fr.iolabs.leaf.authentication.actions.AccountVerification;
 import fr.iolabs.leaf.authentication.actions.ChangePasswordAction;
-import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
 import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.authentication.read.AccountSearchCriteria;
@@ -73,8 +72,6 @@ public class LeafAccountService {
 	private LeafAccountRepository accountRepository;
 	@Autowired
 	private MongoTemplate mongoTemplate;
-	@Autowired
-	private LeafPrivacyService privacyHelper;
 	@Autowired
 	private TokenService tokenService;
 	@Autowired
@@ -466,8 +463,7 @@ public class LeafAccountService {
 		query.skip(offset);
 		query.limit(limit);
 
-		List<LeafAccount> accounts = this.privacyHelper
-				.protectAccounts(this.mongoTemplate.find(query, LeafAccount.class));
+		List<LeafAccount> accounts = this.mongoTemplate.find(query, LeafAccount.class);
 
 		return PaginationResponse.of(accounts, totalCount, limit, offset);
 	}

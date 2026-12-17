@@ -429,7 +429,7 @@ Exemple : `GET /resources?limit=20&offset=40` retourne les éléments 41 à 60.
 | --- | --- |
 | limit | 20 |
 | offset | 0 |
-| limit maximum | 100 |
+| limit maximum | 500 |
 
 Règles :
 
@@ -437,7 +437,7 @@ Règles :
 - Si `offset` est absent, utiliser 0.
 - `offset` ne peut pas être négatif.
 - `limit` doit être strictement positif.
-- `limit` ne peut pas dépasser 100.
+- `limit` ne peut pas dépasser 500.
 - Les valeurs invalides doivent produire une réponse HTTP 400.
 
 La limite maximale peut être adaptée pour certains endpoints avec justification.
@@ -542,7 +542,7 @@ Lorsqu’un agent IA intervient sur une API existante, il doit vérifier les poi
 - Toutes les collections potentiellement volumineuses sont paginées.
 - La pagination utilise une structure commune.
 - La limite par défaut est 20.
-- La limite maximale est 100.
+- La limite maximale est 500.
 - Les valeurs négatives sont rejetées.
 - Le total correspond aux filtres appliqués.
 - Le tri est déterministe.

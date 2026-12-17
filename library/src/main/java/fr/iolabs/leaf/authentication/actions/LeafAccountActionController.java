@@ -14,7 +14,6 @@ import fr.iolabs.leaf.authentication.LeafScopeService;
 import fr.iolabs.leaf.authentication.model.*;
 import fr.iolabs.leaf.authentication.model.authentication.PrivateToken;
 import fr.iolabs.leaf.authentication.model.profile.LeafAccountProfile;
-import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
 import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
@@ -42,9 +41,6 @@ public class LeafAccountActionController {
 
 	@Autowired
 	private LeafAccountRepository accountRepository;
-
-	@Autowired
-	private LeafPrivacyService privacyHelper;
 
 	@Autowired
 	private LeafScopeService scopeService;
@@ -84,7 +80,7 @@ public class LeafAccountActionController {
 	@Scope("account:write")
 	@PostMapping("/me/password")
 	public LeafAccount changePassword(@RequestBody ChangePasswordAction passwordChanger) {
-		return this.privacyHelper.protectAccount(this.accountService.changePassword(passwordChanger));
+		return this.accountService.changePassword(passwordChanger);
 	}
 
 	@CrossOrigin
@@ -115,7 +111,7 @@ public class LeafAccountActionController {
 	@Scope("account:write")
 	@PostMapping("/me/username")
 	public LeafAccount changeName(@RequestBody String newName) {
-		return this.privacyHelper.protectAccount(this.accountService.changeName(newName));
+		return this.accountService.changeName(newName);
 	}
 
 	@CrossOrigin
@@ -127,35 +123,35 @@ public class LeafAccountActionController {
 					java.util.List.of(new fr.iolabs.leaf.common.errors.ProblemFieldError("phoneNumber", "INVALID_VALUE",
 							"Phone number must use the international format")));
 		}
-		return this.privacyHelper.protectAccount(this.accountService.updateProfile(profile));
+		return this.accountService.updateProfile(profile);
 	}
 
 	@CrossOrigin
 	@Scope("account:write")
 	@PostMapping("/me/avatar")
 	public LeafAccount changeAvatarUrl(@RequestBody String newAvatarUrl) {
-		return this.privacyHelper.protectAccount(this.accountService.changeAvatarUrl(newAvatarUrl));
+		return this.accountService.changeAvatarUrl(newAvatarUrl);
 	}
 
 	@CrossOrigin
 	@Scope("account:write")
 	@PostMapping("/me/legal-notice")
 	public LeafAccount acceptLegalNotice() {
-		return this.privacyHelper.protectAccount(this.accountService.acceptLegalNotice());
+		return this.accountService.acceptLegalNotice();
 	}
 
 	@CrossOrigin
 	@Scope("account:write")
 	@PostMapping("/me/verification")
 	public LeafAccount accountVerification(@RequestBody AccountVerification accountVerification) {
-		return this.privacyHelper.protectAccount(this.accountService.accountVerification(accountVerification));
+		return this.accountService.accountVerification(accountVerification);
 	}
 
 	@CrossOrigin
 	@Scope("account:write")
 	@PostMapping("/me/verification/email/send")
 	public LeafAccount sendEmailVerificationCode() {
-		return this.privacyHelper.protectAccount(this.accountService.sendEmailVerificationCode());
+		return this.accountService.sendEmailVerificationCode();
 	}
 
 	@CrossOrigin
@@ -218,7 +214,7 @@ public class LeafAccountActionController {
 			account.getGenericData().put(entry.getKey(), entry.getValue());
 		}
 
-		return this.privacyHelper.protectAccount(this.accountRepository.save(account));
+		return this.accountRepository.save(account);
 	}
 
 	@CrossOrigin
@@ -232,6 +228,6 @@ public class LeafAccountActionController {
 		}
 		LeafAccount account = optAccount.get();
 		account.setFlags(flags == null ? List.of() : flags);
-		return this.privacyHelper.protectAccount(this.accountRepository.save(account));
+		return this.accountRepository.save(account);
 	}
 }

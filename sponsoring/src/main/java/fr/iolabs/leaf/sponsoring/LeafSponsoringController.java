@@ -3,7 +3,6 @@ package fr.iolabs.leaf.sponsoring;
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.authentication.model.LeafAccount;
 import fr.iolabs.leaf.authentication.model.profile.LeafAccountProfile;
-import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
 import fr.iolabs.leaf.common.LeafModuleService;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
@@ -40,9 +39,6 @@ public class LeafSponsoringController {
 
 	@Autowired
 	private LeafSponsoringAccountRepository sponsoringAccountRepository;
-
-	@Autowired
-	private LeafPrivacyService privacyService;
 
 	@Autowired
 	private ApplicationEventPublisher applicationEventPublisher;
@@ -106,7 +102,7 @@ public class LeafSponsoringController {
 		Sponsoring accountSponsoring = this.moduleService.get(Sponsoring.class, account);
 		accountSponsoring.setSponsorCode(setSponsorCodeAction.getSponsorCode());
 		
-		return this.privacyService.protectAccount(sponsoringAccountRepository.save(account));
+		return sponsoringAccountRepository.save(account);
 	}
 
 	@CrossOrigin
@@ -124,7 +120,6 @@ public class LeafSponsoringController {
 
 		Map<String, LeafAccountProfile> profiles = new HashMap<>();
 		this.sponsoringAccountRepository.findAllById(accountIds).forEach((account) -> {
-			this.privacyService.protectAccount(account);
 			profiles.put(account.getId(), account.getProfile());
 		});
 

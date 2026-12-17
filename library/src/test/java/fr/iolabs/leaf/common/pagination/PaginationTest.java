@@ -24,7 +24,7 @@ class PaginationTest {
 	@Test
 	void rejectsInvalidLimitAndOffset() {
 		assertThrows(BadRequestException.class, () -> PaginationRequest.of(0, 0));
-		assertThrows(BadRequestException.class, () -> PaginationRequest.of(101, 0));
+		assertThrows(BadRequestException.class, () -> PaginationRequest.of(PaginationRequest.MAX_LIMIT + 1, 0));
 		assertThrows(BadRequestException.class, () -> PaginationRequest.of(20, -1));
 	}
 
@@ -66,7 +66,7 @@ class PaginationTest {
 		assertEquals(List.of("b", "c", "d"), ListWindow.apply(items, null, 1).getItems());
 		assertEquals(List.of(), ListWindow.apply(items, 2, 10).getItems());
 		assertThrows(BadRequestException.class, () -> ListWindow.apply(items, 0, 0));
-		assertThrows(BadRequestException.class, () -> ListWindow.apply(items, 101, 0));
+		assertThrows(BadRequestException.class, () -> ListWindow.apply(items, PaginationRequest.MAX_LIMIT + 1, 0));
 		assertThrows(BadRequestException.class, () -> ListWindow.apply(items, null, -1));
 	}
 
