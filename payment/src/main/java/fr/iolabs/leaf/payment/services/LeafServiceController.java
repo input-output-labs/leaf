@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.common.ResourceResponses;
+import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.annotations.MandatoryOrganization;
@@ -63,8 +64,10 @@ public class LeafServiceController {
     @CrossOrigin
     @Scope("payment:read")
     @GetMapping("/options")
-    public List<LeafService> listAvailableServices() {
-        return leafServiceService.fetchAvailableServices();
+    public List<LeafService> listAvailableServices(
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) Integer offset) {
+        return ListWindow.apply(leafServiceService.fetchAvailableServices(), limit, offset);
     }
 
     /**
@@ -107,7 +110,10 @@ public class LeafServiceController {
     @CrossOrigin
     @Scope("payment:read")
     @GetMapping("/organization/{organizationId}")
-    public List<LeafService> getServicesByOrganization(@PathVariable String organizationId) {
+    public List<LeafService> getServicesByOrganization(
+            @PathVariable String organizationId,
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) Integer offset) {
     	Optional<LeafOrganization> optOrganization = this.leafOrganizationRepository.findById(organizationId);
     	if (optOrganization.isEmpty()) {
     		throw new NotFoundException("No organization with id " + organizationId);
@@ -118,7 +124,10 @@ public class LeafServiceController {
     		throw new BadRequestException("Not allowed to perform this operation");
     	}
     	
-        return leafServiceService.getServicesByAttachment(PlanAttachment.ORGANIZATION, organizationId);
+        return ListWindow.apply(
+                leafServiceService.getServicesByAttachment(PlanAttachment.ORGANIZATION, organizationId),
+                limit,
+                offset);
     }
 
     /**
@@ -128,8 +137,13 @@ public class LeafServiceController {
     @MandatoryOrganization
     @Scope("payment:read")
     @GetMapping("/my-organization")
-    public List<LeafService> getMyOrganizationServices() {
-        return leafServiceService.getServicesByAttachment(PlanAttachment.ORGANIZATION, coreContext.getOrganization().getId());
+    public List<LeafService> getMyOrganizationServices(
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) Integer offset) {
+        return ListWindow.apply(
+                leafServiceService.getServicesByAttachment(PlanAttachment.ORGANIZATION, coreContext.getOrganization().getId()),
+                limit,
+                offset);
     }
 
     /**
@@ -138,8 +152,13 @@ public class LeafServiceController {
     @CrossOrigin
     @Scope("payment:read")
     @GetMapping("/my-account")
-    public List<LeafService> getMyAccountServices() {
-        return leafServiceService.getServicesByAttachment(PlanAttachment.USER, coreContext.getAccount().getId());
+    public List<LeafService> getMyAccountServices(
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) Integer offset) {
+        return ListWindow.apply(
+                leafServiceService.getServicesByAttachment(PlanAttachment.USER, coreContext.getAccount().getId()),
+                limit,
+                offset);
     }
 
     /**
@@ -152,8 +171,13 @@ public class LeafServiceController {
     public List<LeafService> getServicesByKeyAndAttachment(
             @RequestParam String key,
             @RequestParam PlanAttachment attachmentType,
-            @RequestParam String attachedTo) {
-        return leafServiceService.getServicesByKeyAndAttachment(key, attachmentType, attachedTo);
+            @RequestParam String attachedTo,
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) Integer offset) {
+        return ListWindow.apply(
+                leafServiceService.getServicesByKeyAndAttachment(key, attachmentType, attachedTo),
+                limit,
+                offset);
     }
 
     /**
@@ -163,7 +187,9 @@ public class LeafServiceController {
     @CrossOrigin
     @Scope("admin:payment:read")
     @GetMapping
-    public List<LeafService> getAllServices() {
-        return leafServiceService.getAllServices();
+    public List<LeafService> getAllServices(
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) Integer offset) {
+        return ListWindow.apply(leafServiceService.getAllServices(), limit, offset);
     }
 }

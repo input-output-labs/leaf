@@ -1,6 +1,7 @@
 package fr.iolabs.leaf.common.sms;
 
 import fr.iolabs.leaf.common.ResourceResponses;
+import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.sms.model.LeafSmsTemplate;
@@ -41,9 +42,11 @@ public class LeafSmsController {
     @CrossOrigin
     @Scope("admin:messaging:read")
     @GetMapping("/templates")
-    public ResponseEntity<List<LeafSmsTemplate>> getAllTemplates() {
+    public ResponseEntity<List<LeafSmsTemplate>> getAllTemplates(
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) Integer offset) {
         List<LeafSmsTemplate> templates = this.smsTemplateRepository.findAll();
-        return ResponseEntity.ok(templates);
+        return ResponseEntity.ok(ListWindow.apply(templates, limit, offset));
     }
 
     @AdminOnly

@@ -1,6 +1,7 @@
 package fr.iolabs.leaf.odoo;
 
 import fr.iolabs.leaf.common.ResourceResponses;
+import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.odoo.contact.OdooContact;
@@ -133,10 +134,12 @@ public class LeafOdooController {
 	@GetMapping("/quotes/signed")
 	public List<OdooQuote> listQuotesSignedBetween(
 		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime from,
-		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime to
+		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime to,
+		@RequestParam(name = "limit", required = false) Integer limit,
+		@RequestParam(name = "offset", required = false) Integer offset
 	) {
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
-		return this.odooQuoteService.listQuotesSignedBetween(credentials, from, to);
+		return ListWindow.apply(this.odooQuoteService.listQuotesSignedBetween(credentials, from, to), limit, offset);
 	}
 
 	@CrossOrigin
@@ -160,10 +163,12 @@ public class LeafOdooController {
 	@GetMapping("/invoices/paid")
 	public List<OdooInvoice> listInvoicesPaidBetween(
 		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime from,
-		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime to
+		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime to,
+		@RequestParam(name = "limit", required = false) Integer limit,
+		@RequestParam(name = "offset", required = false) Integer offset
 	) {
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
-		return this.odooInvoiceService.listInvoicesPaidBetween(credentials, from, to);
+		return ListWindow.apply(this.odooInvoiceService.listInvoicesPaidBetween(credentials, from, to), limit, offset);
 	}
 
 	@CrossOrigin
@@ -171,9 +176,15 @@ public class LeafOdooController {
 	@GetMapping("/invoices/unpaid")
 	public List<OdooInvoice> listInvoicesUnpaidDuringPeriod(
 		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime from,
-		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime to
+		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime to,
+		@RequestParam(name = "limit", required = false) Integer limit,
+		@RequestParam(name = "offset", required = false) Integer offset
 	) {
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
-		return this.odooInvoiceService.listInvoicesUnpaidDuringPeriod(credentials, from, to);
+		return ListWindow.apply(
+			this.odooInvoiceService.listInvoicesUnpaidDuringPeriod(credentials, from, to),
+			limit,
+			offset
+		);
 	}
 }

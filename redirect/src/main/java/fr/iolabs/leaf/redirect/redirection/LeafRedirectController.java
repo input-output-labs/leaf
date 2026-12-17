@@ -2,6 +2,7 @@ package fr.iolabs.leaf.redirect.redirection;
 
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.common.ResourceResponses;
+import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
@@ -35,8 +36,10 @@ public class LeafRedirectController {
 	@AdminOnly
 	@Scope("admin:redirection:read")
 	@GetMapping("/batches")
-	public List<LeafRedirectionCreationBatch> listAllRedirectionCreationBatches() {
-		return this.redirectionCreationBatchRepository.findAll();
+	public List<LeafRedirectionCreationBatch> listAllRedirectionCreationBatches(
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
+		return ListWindow.apply(this.redirectionCreationBatchRepository.findAll(), limit, offset);
 	}
 
 	@CrossOrigin
@@ -97,8 +100,11 @@ public class LeafRedirectController {
 	@AdminOnly
 	@Scope("admin:redirection:read")
 	@GetMapping
-	public List<LeafRedirection> listAllRedirections(@RequestParam(name = "batchId", required = true) String batchId) {
-		return this.redirectionRepository.findAllByCreationBatchId(batchId);
+	public List<LeafRedirection> listAllRedirections(
+			@RequestParam(name = "batchId", required = true) String batchId,
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
+		return ListWindow.apply(this.redirectionRepository.findAllByCreationBatchId(batchId), limit, offset);
 	}
 
 	@CrossOrigin

@@ -4,6 +4,7 @@ import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.authentication.LeafAccountRepository;
 import fr.iolabs.leaf.authentication.model.LeafAccount;
 import fr.iolabs.leaf.common.ResourceResponses;
+import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
@@ -37,8 +38,10 @@ public class LeafRoomController {
 	@CrossOrigin
 	@Scope("messenger:read")
 	@GetMapping
-	public List<Room> listAllRooms() {
-		return this.roomRepository.findAll();
+	public List<Room> listAllRooms(
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
+		return ListWindow.apply(this.roomRepository.findAll(), limit, offset);
 	}
 
 	@CrossOrigin

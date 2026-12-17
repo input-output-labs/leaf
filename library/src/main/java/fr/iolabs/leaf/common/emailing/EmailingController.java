@@ -17,11 +17,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.authentication.LeafAccountRepository;
 import fr.iolabs.leaf.common.ResourceResponses;
+import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.emailing.models.BatchCreationAction;
@@ -59,7 +61,9 @@ public class EmailingController {
 	@AdminOnly
 	@Scope("admin:messaging:read")
 	@GetMapping("/categories")
-	public List<LeafEmailingCategory> findAllCategories() {
+	public List<LeafEmailingCategory> findAllCategories(
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
 		List<LeafEmailingCategory> categories = new ArrayList<LeafEmailingCategory>();
 
 		// Get app custom categories
@@ -69,7 +73,7 @@ public class EmailingController {
 		// List all existing categories
 		categories.addAll(this.emailingCategoryRepository.findAll());
 
-		return categories;
+		return ListWindow.apply(categories, limit, offset);
 	}
 
 	@CrossOrigin
@@ -130,14 +134,16 @@ public class EmailingController {
 	@AdminOnly
 	@Scope("admin:messaging:read")
 	@GetMapping("/batch")
-	public List<LeafEmailingCategory> findAllBatches() {
+	public List<LeafEmailingCategory> findAllBatches(
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
 		List<LeafEmailingCategory> categories = new ArrayList<LeafEmailingCategory>();
 		LeafEmailingCategory adminCategory = new LeafEmailingCategory();
 		adminCategory.setId("0");
 		adminCategory.setName("Admins");
 		categories.add(adminCategory);
 		categories.addAll(this.emailingCategoryRepository.findAll());
-		return categories;
+		return ListWindow.apply(categories, limit, offset);
 	}
 
 	@CrossOrigin

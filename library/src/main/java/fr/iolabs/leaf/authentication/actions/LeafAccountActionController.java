@@ -18,6 +18,7 @@ import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
 import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
+import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.common.errors.UnauthorizedException;
@@ -89,8 +90,10 @@ public class LeafAccountActionController {
 	@CrossOrigin
 	@Scope("account:read")
 	@GetMapping("/scopes")
-	public List<String> listScopes() {
-		return this.scopeService.listScopes();
+	public List<String> listScopes(
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
+		return ListWindow.apply(this.scopeService.listScopes(), limit, offset);
 	}
 
 	@CrossOrigin

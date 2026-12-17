@@ -2,6 +2,7 @@ package fr.iolabs.leaf.messenger.rooms.messages;
 
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.common.ResourceResponses;
+import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.messenger.rooms.Room;
@@ -34,9 +35,12 @@ public class LeafMessageController {
     @CrossOrigin
     @Scope("messenger:read")
     @GetMapping(path="/messages")
-    public List<Message> listAllMessages(@PathVariable String roomId) {
+    public List<Message> listAllMessages(
+            @PathVariable String roomId,
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) Integer offset) {
         Room room = this.roomController.findRoomById(roomId);
-        return room.getMessages();
+        return ListWindow.apply(room.getMessages(), limit, offset);
     }
 
     @CrossOrigin

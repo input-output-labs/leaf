@@ -4,6 +4,7 @@ import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.authentication.model.LeafAccount;
 import fr.iolabs.leaf.authentication.model.profile.LeafAccountProfile;
 import fr.iolabs.leaf.common.ResourceResponses;
+import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.NotFoundException;
@@ -51,8 +52,9 @@ public class LeafOrganizationController {
 	@GetMapping
 	public List<LeafOrganization> listOrganizations(
 			@RequestParam(required = false) String nameFilter,
-			@RequestParam(required = false) Integer limit) {
-		return this.organizationService.listAll(nameFilter, limit);
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
+		return ListWindow.apply(this.organizationService.listAll(nameFilter, null), limit, offset);
 	}
 
 	@CrossOrigin
@@ -116,12 +118,17 @@ public class LeafOrganizationController {
 		return organizationsReturned;
 	}
 
+	public List<LeafOrganization> listAllMyOrganizations() {
+		return this.protectOrganizations(this.organizationService.getByIds(coreContext.getAccount().getOrganizationIds()));
+	}
+
 	@CrossOrigin
 	@Scope("organization:read")
 	@GetMapping("/mine")
-	public Iterable<LeafOrganization> listMyOrganizations() {
-		return this
-				.protectOrganizations(this.organizationService.getByIds(coreContext.getAccount().getOrganizationIds()));
+	public Iterable<LeafOrganization> listMyOrganizations(
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
+		return ListWindow.apply(this.listAllMyOrganizations(), limit, offset);
 	}
 
 	@CrossOrigin

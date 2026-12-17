@@ -40,6 +40,31 @@ class PaginationTest {
 	}
 
 	@Test
+	void historicalListDefaultsToFiftyWhenLimitIsAbsent() {
+		List<String> items = new java.util.ArrayList<>();
+		for (int i = 0; i < 60; i++) {
+			items.add("item-" + i);
+		}
+
+		assertEquals(ListWindow.DEFAULT_LIMIT, ListWindow.apply(items, null, null).size());
+		assertEquals("item-0", ListWindow.apply(items, null, null).get(0));
+		assertEquals("item-10", ListWindow.apply(items, null, 10).get(0));
+		assertEquals(ListWindow.DEFAULT_LIMIT, ListWindow.apply(items, null, 10).size());
+	}
+
+	@Test
+	void historicalListAppliesOptionalWindowAndRejectsOutOfRangeValues() {
+		List<String> items = List.of("a", "b", "c", "d");
+
+		assertEquals(List.of("c", "d"), ListWindow.apply(items, 2, 2));
+		assertEquals(List.of("b", "c", "d"), ListWindow.apply(items, null, 1));
+		assertEquals(List.of(), ListWindow.apply(items, 2, 10));
+		assertThrows(BadRequestException.class, () -> ListWindow.apply(items, 0, 0));
+		assertThrows(BadRequestException.class, () -> ListWindow.apply(items, 101, 0));
+		assertThrows(BadRequestException.class, () -> ListWindow.apply(items, null, -1));
+	}
+
+	@Test
 	void hasMoreIsFalseOnTheLastPageAndOnAnEmptyCollection() {
 		PaginationResponse<String> last = PaginationResponse.of(List.of("e"), 5, 2, 4);
 		PaginationResponse<String> empty = PaginationResponse.of(null, 0, 20, 0);

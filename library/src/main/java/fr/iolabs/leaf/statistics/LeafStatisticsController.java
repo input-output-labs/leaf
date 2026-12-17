@@ -10,10 +10,12 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
+import fr.iolabs.leaf.common.pagination.ListWindow;
 
 @RestController
 @RequestMapping("/api/statistics")
@@ -28,13 +30,15 @@ public class LeafStatisticsController {
 	@AdminOnly
 	@Scope("admin:statistics:read")
 	@GetMapping
-	public List<LeafStatistic> listStatistics() {
+	public List<LeafStatistic> listStatistics(
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
 		List<LeafStatistic> statistics = this.statisticsRepository.findAll().stream()
 				.sorted((h1, h2) -> h1.getCreationDateTime().compareTo(h2.getCreationDateTime()))
 				.collect(Collectors.toList());
 		LeafStatistic currentStatistic = this.getCurrentStatistics();
 		statistics.add(currentStatistic);
-		return statistics;
+		return ListWindow.apply(statistics, limit, offset);
 	}
 
 	public Optional<LeafStatistic> lastStatistic() {

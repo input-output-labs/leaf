@@ -14,10 +14,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
+import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.organization.LeafOrganizationRepository;
 import fr.iolabs.leaf.organization.model.LeafOrganization;
@@ -37,16 +39,23 @@ public class PlanController {
 	@PermitAll
 	@CrossOrigin
 	@GetMapping
-	public List<LeafPaymentPlan> fetchPlans() {
-		return this.planService.fetchPlans().stream().filter((plan) -> plan.isAvailable()).map(plan -> plan.clone()).collect(Collectors.toList());
+	public List<LeafPaymentPlan> fetchPlans(
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
+		return ListWindow.apply(
+				this.planService.fetchPlans().stream().filter((plan) -> plan.isAvailable()).map(plan -> plan.clone()).collect(Collectors.toList()),
+				limit,
+				offset);
 	}
 
 	@AdminOnly
 	@CrossOrigin
 	@Scope("admin:payment:read")
 	@GetMapping("/all")
-	public List<LeafPaymentPlan> fetchAllPlans() {
-		return this.planService.fetchPlans();
+	public List<LeafPaymentPlan> fetchAllPlans(
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
+		return ListWindow.apply(this.planService.fetchPlans(), limit, offset);
 	}
 
 	@CrossOrigin

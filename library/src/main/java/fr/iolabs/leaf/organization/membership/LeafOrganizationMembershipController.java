@@ -3,6 +3,7 @@ package fr.iolabs.leaf.organization.membership;
 import fr.iolabs.leaf.authentication.model.LeafAccount;
 import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.annotations.LeafEligibilityCheck;
 import fr.iolabs.leaf.common.annotations.MandatoryOrganization;
@@ -41,8 +42,14 @@ public class LeafOrganizationMembershipController {
 	@CrossOrigin
 	@Scope("organization:read")
 	@GetMapping("/{organizationId}/members")
-	public List<LeafAccount> listOrganizationUsers(@PathVariable String organizationId) {
-		return this.leafPrivacyService.protectAccounts(this.organizationMembershipService.listUsers(organizationId));
+	public List<LeafAccount> listOrganizationUsers(
+			@PathVariable String organizationId,
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
+		return ListWindow.apply(
+				this.leafPrivacyService.protectAccounts(this.organizationMembershipService.listUsers(organizationId)),
+				limit,
+				offset);
 	}
 
 	@CrossOrigin

@@ -65,7 +65,7 @@ public class SetupController {
 
 	private List<LeafOrganization> organizationsForSetup(String organizationId) {
 		List<LeafOrganization> organizations = new ArrayList<>();
-		this.leafOrganizationController.listMyOrganizations().forEach(organizations::add);
+		organizations.addAll(this.leafOrganizationController.listAllMyOrganizations());
 		String headerOrganizationId = organizationId == null ? "" : organizationId.trim();
 		if (headerOrganizationId.isEmpty()) {
 			return organizations;

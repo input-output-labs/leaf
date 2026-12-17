@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.common.errors.BadRequestException;
+import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.payment.models.LeafInvoice;
 import fr.iolabs.leaf.payment.plan.PlanService;
 
@@ -26,14 +27,17 @@ public class InvoicesController {
 	@PermitAll
 	@CrossOrigin
 	@GetMapping
-	public List<LeafInvoice> fetchInvoices(@RequestParam String type) {
+	public List<LeafInvoice> fetchInvoices(
+			@RequestParam String type,
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
 		switch (type) {
 		case "plan":
-			return this.planService.fetchInvoices();
+			return ListWindow.apply(this.planService.fetchInvoices(), limit, offset);
 		case "organization":
-			return this.invoicesService.fetchMyOrganizationInvoices();
+			return ListWindow.apply(this.invoicesService.fetchMyOrganizationInvoices(), limit, offset);
 		case "account":
-			return this.invoicesService.fetchMyInvoices();
+			return ListWindow.apply(this.invoicesService.fetchMyInvoices(), limit, offset);
 		default:
 			throw new BadRequestException("Invalid invoices type: " + type);
 		}

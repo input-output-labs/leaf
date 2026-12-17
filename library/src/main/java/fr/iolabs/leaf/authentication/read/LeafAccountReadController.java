@@ -10,6 +10,7 @@ import fr.iolabs.leaf.authentication.model.*;
 import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
+import fr.iolabs.leaf.common.pagination.ListWindow;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -43,9 +44,11 @@ public class LeafAccountReadController {
 	@GetMapping("/all")
 	@AdminOnly
 	@Scope("admin:account:read")
-	public List<LeafAccount> listUsers() {
+	public List<LeafAccount> listUsers(
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
 		List<LeafAccount> accounts = this.accountRepository.findAll();
-		return this.privacyHelper.protectAccounts(accounts);
+		return ListWindow.apply(this.privacyHelper.protectAccounts(accounts), limit, offset);
 	}
 
 	@CrossOrigin

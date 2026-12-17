@@ -12,7 +12,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import fr.iolabs.leaf.common.pagination.ListWindow;
 
 import fr.iolabs.leaf.admin.whitelisting.AuthorizedEmail;
 import fr.iolabs.leaf.admin.whitelisting.WhitelistingService;
@@ -33,8 +36,10 @@ public class LeafAdminController {
 	@CrossOrigin
 	@Scope("admin:access:read")
 	@GetMapping("/authorizedemails")
-	public List<AuthorizedEmail> listAllAuthorizedEmails() {
-		return this.whitelistingService.listAllAuthorizedEmails();
+	public List<AuthorizedEmail> listAllAuthorizedEmails(
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
+		return ListWindow.apply(this.whitelistingService.listAllAuthorizedEmails(), limit, offset);
 	}
 
 	@AdminOnly
@@ -67,8 +72,10 @@ public class LeafAdminController {
 	@CrossOrigin
 	@Scope("admin:access:read")
 	@GetMapping("/admins")
-	public List<String> listAllAdminsEmail() {
-		return this.adminService.listAllAdminsEmail();
+	public List<String> listAllAdminsEmail(
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
+		return ListWindow.apply(this.adminService.listAllAdminsEmail(), limit, offset);
 	}
 
 	@AdminOnly
