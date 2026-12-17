@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import fr.iolabs.leaf.LeafContext;
+import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.InternalServerErrorException;
 
@@ -41,11 +42,12 @@ public class LeafFileController {
 	@CrossOrigin
 	@Scope("files:write")
 	@PostMapping
-	public LeafFileModel create(@RequestParam("file") MultipartFile file) {
+	public ResponseEntity<LeafFileModel> create(@RequestParam("file") MultipartFile file) {
 		String contentType = file.getContentType();
 		String accountId = this.coreContext.getAccount().getId();
 		try {
-			return this.fileService.save(file.getBytes(), contentType, accountId, null);
+			LeafFileModel saved = this.fileService.save(file.getBytes(), contentType, accountId, null);
+			return ResourceResponses.created(saved.getId(), saved);
 		} catch (IOException e) {
 			logger.error(e.getMessage());
 			throw new InternalServerErrorException();

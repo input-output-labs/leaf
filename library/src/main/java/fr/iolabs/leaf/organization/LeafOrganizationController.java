@@ -3,6 +3,7 @@ package fr.iolabs.leaf.organization;
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.authentication.model.LeafAccount;
 import fr.iolabs.leaf.authentication.model.profile.LeafAccountProfile;
+import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.NotFoundException;
@@ -13,6 +14,7 @@ import fr.iolabs.leaf.organization.model.LeafOrganization;
 import fr.iolabs.leaf.organization.policies.LeafOrganizationPoliciesService;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -66,8 +68,9 @@ public class LeafOrganizationController {
 	@AdminOnly
 	@Scope("admin:organization:write")
 	@PostMapping
-	public LeafOrganization createOrganization(@RequestBody CreateOrganizationAction action) {
-		return this.organizationService.create(action);
+	public ResponseEntity<LeafOrganization> createOrganization(@RequestBody CreateOrganizationAction action) {
+		LeafOrganization organization = this.organizationService.create(action);
+		return ResourceResponses.created(organization.getId(), organization);
 	}
 
 	public LeafOrganization protectOrganization(LeafOrganization organization) {

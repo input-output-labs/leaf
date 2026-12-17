@@ -1,5 +1,6 @@
 package fr.iolabs.leaf.common.sms;
 
+import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.sms.model.LeafSmsTemplate;
@@ -68,6 +69,8 @@ public class LeafSmsController {
         smsTemplate.setMetadata(smsTemplate.getMetadata());
         LeafSmsTemplate savedTemplate = this.smsTemplateRepository.save(smsTemplate);
 
-        return savedTemplate.getId() != null ? ResponseEntity.ok(savedTemplate.getId()) : ResponseEntity.internalServerError().body("Failed to save SMS template");
+        return savedTemplate.getId() != null
+				? ResourceResponses.created(savedTemplate.getId(), savedTemplate.getId())
+				: ResponseEntity.internalServerError().body("Failed to save SMS template");
     }
 }

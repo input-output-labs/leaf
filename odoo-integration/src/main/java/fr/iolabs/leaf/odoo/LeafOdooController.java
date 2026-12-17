@@ -1,5 +1,6 @@
 package fr.iolabs.leaf.odoo;
 
+import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.odoo.contact.OdooContact;
@@ -21,6 +22,7 @@ import java.time.ZonedDateTime;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -69,9 +71,10 @@ public class LeafOdooController {
 	@CrossOrigin
 	@Scope("odoo:write")
 	@PostMapping("/contacts")
-	public OdooContact createContact(@RequestBody OdooCreateContactRequest request) {
+	public ResponseEntity<OdooContact> createContact(@RequestBody OdooCreateContactRequest request) {
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
-		return this.odooContactService.createContact(credentials, request);
+		OdooContact contact = this.odooContactService.createContact(credentials, request);
+		return ResourceResponses.created(contact.getId(), contact);
 	}
 
 	@CrossOrigin
@@ -119,9 +122,10 @@ public class LeafOdooController {
 	@CrossOrigin
 	@Scope("odoo:write")
 	@PostMapping("/quotes")
-	public OdooQuote createQuote(@RequestBody OdooCreateQuoteRequest request) {
+	public ResponseEntity<OdooQuote> createQuote(@RequestBody OdooCreateQuoteRequest request) {
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
-		return this.odooQuoteService.createQuote(credentials, request);
+		OdooQuote quote = this.odooQuoteService.createQuote(credentials, request);
+		return ResourceResponses.created(quote.getId(), quote);
 	}
 
 	@CrossOrigin

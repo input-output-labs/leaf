@@ -1,12 +1,15 @@
 package fr.iolabs.leaf.messenger.rooms.messages;
 
 import fr.iolabs.leaf.LeafContext;
+import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.messenger.rooms.Room;
 import fr.iolabs.leaf.messenger.rooms.LeafRoomController;
 import fr.iolabs.leaf.messenger.rooms.RoomRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -55,7 +58,7 @@ public class LeafMessageController {
     @CrossOrigin
     @Scope("messenger:write")
     @PostMapping(path="/messages")
-    public Message createMessage(@PathVariable String roomId, @RequestBody Message from) {
+    public ResponseEntity<Message> createMessage(@PathVariable String roomId, @RequestBody Message from) {
         Room room = this.roomController.findRoomById(roomId);
 
         String messageId = room.getId() + this.coreContext.getAccount().getId() + System.currentTimeMillis() + Math.abs(random.nextInt());
@@ -71,7 +74,7 @@ public class LeafMessageController {
 
         this.roomRepository.save(room);
 
-        return message;
+        return ResourceResponses.created(message.getId(), message);
     }
 
     @CrossOrigin
@@ -102,6 +105,7 @@ public class LeafMessageController {
     @CrossOrigin
     @Scope("messenger:write")
     @DeleteMapping(path = "/messages/{messageId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteMessage(@PathVariable String roomId, @PathVariable String messageId) {
         Room room = this.roomController.findRoomById(roomId);
 

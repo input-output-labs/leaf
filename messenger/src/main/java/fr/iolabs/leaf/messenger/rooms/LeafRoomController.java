@@ -3,15 +3,18 @@ package fr.iolabs.leaf.messenger.rooms;
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.authentication.LeafAccountRepository;
 import fr.iolabs.leaf.authentication.model.LeafAccount;
+import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.common.errors.UnauthorizedException;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -52,7 +55,7 @@ public class LeafRoomController {
 	@CrossOrigin
 	@Scope("messenger:write")
 	@PostMapping
-	public Room createRoom(@RequestBody Room from) {
+	public ResponseEntity<Room> createRoom(@RequestBody Room from) {
 		if (Strings.isBlank(from.getName())) {
 			throw new BadRequestException("room's name cannot be empty");
 		}
@@ -73,7 +76,8 @@ public class LeafRoomController {
 		room.setMessages(new ArrayList<>());
 		room.getMetadata().updateLastModification();
 
-		return this.roomRepository.insert(room);
+		Room saved = this.roomRepository.insert(room);
+		return ResourceResponses.created(saved.getId(), saved);
 	}
 
 	@CrossOrigin
@@ -92,6 +96,7 @@ public class LeafRoomController {
 	@CrossOrigin
 	@Scope("messenger:write")
 	@DeleteMapping(path = "/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void deleteRoom(@PathVariable String id) {
 		Room room = this.findRoomById(id);
 		this.checkOwnership(room, coreContext.getAccount().getId());

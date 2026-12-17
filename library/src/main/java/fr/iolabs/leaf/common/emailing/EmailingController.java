@@ -8,6 +8,7 @@ import javax.annotation.Resource;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.authentication.LeafAccountRepository;
+import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.emailing.models.BatchCreationAction;
@@ -92,8 +94,9 @@ public class EmailingController {
 	@AdminOnly
 	@Scope("admin:messaging:write")
 	@PostMapping("/categories")
-	public LeafEmailingCategory createCategory(@RequestBody LeafEmailingCategory newCategory) {
-		return this.emailingCategoryRepository.insert(newCategory);
+	public ResponseEntity<LeafEmailingCategory> createCategory(@RequestBody LeafEmailingCategory newCategory) {
+		LeafEmailingCategory saved = this.emailingCategoryRepository.insert(newCategory);
+		return ResourceResponses.created(saved.getId(), saved);
 	}
 
 	@CrossOrigin
@@ -160,7 +163,7 @@ public class EmailingController {
 	@AdminOnly
 	@Scope("admin:messaging:write")
 	@PostMapping("/batch")
-	public EmailingBatch createEmailBatch(@RequestBody BatchCreationAction batchCreationAction) {
+	public ResponseEntity<EmailingBatch> createEmailBatch(@RequestBody BatchCreationAction batchCreationAction) {
 		BatchCreationTestingReport report = generateReportObject(batchCreationAction);
 
 		if (!report.canTest()) {
@@ -181,7 +184,8 @@ public class EmailingController {
 		}
 		batch.setMaxPagesCount((int) Math.ceil(targetedAccountsCount / report.getInput().getEmailsPerHour()));
 
-		return this.batchRepository.insert(batch);
+		EmailingBatch saved = this.batchRepository.insert(batch);
+		return ResourceResponses.created(saved.getId(), saved);
 	}
 
 	private BatchCreationTestingReport generateReportObject(BatchCreationAction batchCreationAction) {

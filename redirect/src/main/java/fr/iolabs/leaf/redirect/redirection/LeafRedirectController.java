@@ -1,12 +1,14 @@
 package fr.iolabs.leaf.redirect.redirection;
 
 import fr.iolabs.leaf.LeafContext;
+import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -54,7 +56,7 @@ public class LeafRedirectController {
 	@AdminOnly
 	@Scope("admin:redirection:write")
 	@PostMapping("/batches")
-	public LeafRedirectionCreationBatch createRedirects(
+	public ResponseEntity<LeafRedirectionCreationBatch> createRedirects(
 			@RequestBody LeafRedirectionCreationBatch redirectionCreationBatch) {
 		if (Strings.isBlank(redirectionCreationBatch.getComment())) {
 			throw new BadRequestException("Batch must contain a comment");
@@ -88,7 +90,7 @@ public class LeafRedirectController {
 		}
 		this.redirectionRepository.saveAll(redirections);
 
-		return savedBatch;
+		return ResourceResponses.created(savedBatch.getId(), savedBatch);
 	}
 
 	@CrossOrigin

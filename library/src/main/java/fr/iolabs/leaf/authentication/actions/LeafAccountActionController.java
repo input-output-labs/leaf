@@ -15,6 +15,7 @@ import fr.iolabs.leaf.authentication.model.*;
 import fr.iolabs.leaf.authentication.model.authentication.PrivateToken;
 import fr.iolabs.leaf.authentication.model.profile.LeafAccountProfile;
 import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
+import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
@@ -22,6 +23,7 @@ import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.common.errors.UnauthorizedException;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -56,8 +58,9 @@ public class LeafAccountActionController {
 	@CrossOrigin
 	@PermitAll
 	@PostMapping("/user")
-	public LeafAccount registerUserWithoutLogin(@RequestBody RegistrationAction userRegistration) {
-		return this.accountService.register(userRegistration);
+	public ResponseEntity<LeafAccount> registerUserWithoutLogin(@RequestBody RegistrationAction userRegistration) {
+		LeafAccount account = this.accountService.register(userRegistration);
+		return ResourceResponses.created(account);
 	}
 
 	@CrossOrigin
@@ -71,6 +74,7 @@ public class LeafAccountActionController {
 	@AdminOnly
 	@Scope("admin:account:write")
 	@DeleteMapping("/{accountId}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void deleteUser(@PathVariable String accountId) {
 		this.accountService.deleteUser(accountId);
 	}

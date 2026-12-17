@@ -6,6 +6,8 @@ import java.util.Optional;
 import javax.annotation.Resource;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,9 +17,11 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.LeafContext;
+import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.annotations.MandatoryOrganization;
@@ -51,8 +55,9 @@ public class LeafServiceController {
     @CrossOrigin
     @Scope("admin:payment:write")
     @PostMapping
-    public LeafService createService(@RequestBody LeafService leafService) {
-        return leafServiceService.createService(leafService);
+    public ResponseEntity<LeafService> createService(@RequestBody LeafService leafService) {
+        LeafService saved = leafServiceService.createService(leafService);
+        return ResourceResponses.created(saved.getId(), saved);
     }
     
     @CrossOrigin
@@ -91,6 +96,7 @@ public class LeafServiceController {
     @CrossOrigin
     @Scope("admin:payment:write")
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteService(@PathVariable String id) {
         leafServiceService.deleteService(id);
     }
