@@ -27,7 +27,7 @@ public class InvoicesController {
 	@PermitAll
 	@CrossOrigin
 	@GetMapping
-	public List<LeafInvoice> fetchInvoices(
+	public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafInvoice> fetchInvoices(
 			@RequestParam String type,
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {

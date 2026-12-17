@@ -90,7 +90,7 @@ public class LeafAccountActionController {
 	@CrossOrigin
 	@Scope("account:read")
 	@GetMapping("/scopes")
-	public List<String> listScopes(
+	public fr.iolabs.leaf.common.pagination.PaginationResponse<String> listScopes(
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {
 		return ListWindow.apply(this.scopeService.listScopes(), limit, offset);

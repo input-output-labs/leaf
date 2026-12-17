@@ -1,6 +1,7 @@
 package fr.iolabs.leaf.statistics;
 
-import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -9,12 +10,12 @@ import org.springframework.data.annotation.Id;
 public class LeafStatistic implements StatisticsGatherer {
 	@Id
 	private String id;
-	private LocalDateTime creationDateTime;
+	private ZonedDateTime creationDateTime;
 	private Map<String, Long> data;
 
 	public static LeafStatistic create() {
 		LeafStatistic created = new LeafStatistic();
-		created.setCreationDateTime(LocalDateTime.now());
+		created.setCreationDateTime(ZonedDateTime.now(ZoneOffset.UTC));
 		created.setData(new HashMap<>());
 		return created;
 	}
@@ -32,11 +33,11 @@ public class LeafStatistic implements StatisticsGatherer {
 		this.id = id;
 	}
 
-	public LocalDateTime getCreationDateTime() {
+	public ZonedDateTime getCreationDateTime() {
 		return creationDateTime;
 	}
 
-	public void setCreationDateTime(LocalDateTime creationDateTime) {
+	public void setCreationDateTime(ZonedDateTime creationDateTime) {
 		this.creationDateTime = creationDateTime;
 	}
 

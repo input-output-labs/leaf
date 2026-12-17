@@ -39,7 +39,7 @@ public class PlanController {
 	@PermitAll
 	@CrossOrigin
 	@GetMapping
-	public List<LeafPaymentPlan> fetchPlans(
+	public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafPaymentPlan> fetchPlans(
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {
 		return ListWindow.apply(
@@ -52,7 +52,7 @@ public class PlanController {
 	@CrossOrigin
 	@Scope("admin:payment:read")
 	@GetMapping("/all")
-	public List<LeafPaymentPlan> fetchAllPlans(
+	public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafPaymentPlan> fetchAllPlans(
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {
 		return ListWindow.apply(this.planService.fetchPlans(), limit, offset);

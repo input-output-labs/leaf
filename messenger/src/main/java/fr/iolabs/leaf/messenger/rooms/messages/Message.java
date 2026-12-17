@@ -1,13 +1,14 @@
 package fr.iolabs.leaf.messenger.rooms.messages;
 
-import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 
 import fr.iolabs.leaf.messenger.rooms.Ownable;
 
 public class Message implements Ownable {
     private String id;
     private String ownerId;
-    private LocalDateTime createdAt;
+    private ZonedDateTime createdAt;
 
     private String content;
     private String attachedFileUrl;
@@ -28,11 +29,11 @@ public class Message implements Ownable {
         this.ownerId = ownerId;
     }
 
-    public LocalDateTime getCreatedAt() {
+    public ZonedDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
+    public void setCreatedAt(ZonedDateTime createdAt) {
         this.createdAt = createdAt;
     }
 

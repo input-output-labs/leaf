@@ -5,7 +5,7 @@ import fr.iolabs.leaf.common.errors.BadRequestException;
 /**
  * Paramètres limit / offset du guide REST. Défaut 20, maximum 100.
  * Une valeur absente prend le défaut. Une valeur invalide lève BadRequestException.
- * Les listes historiques utilisent {@link ListWindow} : un limit absent y vaut 50.
+ * Les listes historiques utilisent {@link ListWindow} : un limit absent y vaut 20.
  */
 public class PaginationRequest {
 

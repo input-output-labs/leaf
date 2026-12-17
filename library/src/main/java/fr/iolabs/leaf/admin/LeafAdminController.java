@@ -36,7 +36,7 @@ public class LeafAdminController {
 	@CrossOrigin
 	@Scope("admin:access:read")
 	@GetMapping("/authorizedemails")
-	public List<AuthorizedEmail> listAllAuthorizedEmails(
+	public fr.iolabs.leaf.common.pagination.PaginationResponse<AuthorizedEmail> listAllAuthorizedEmails(
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {
 		return ListWindow.apply(this.whitelistingService.listAllAuthorizedEmails(), limit, offset);
@@ -72,7 +72,7 @@ public class LeafAdminController {
 	@CrossOrigin
 	@Scope("admin:access:read")
 	@GetMapping("/admins")
-	public List<String> listAllAdminsEmail(
+	public fr.iolabs.leaf.common.pagination.PaginationResponse<String> listAllAdminsEmail(
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {
 		return ListWindow.apply(this.adminService.listAllAdminsEmail(), limit, offset);

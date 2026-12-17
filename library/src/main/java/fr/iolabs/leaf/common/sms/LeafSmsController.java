@@ -42,7 +42,7 @@ public class LeafSmsController {
     @CrossOrigin
     @Scope("admin:messaging:read")
     @GetMapping("/templates")
-    public ResponseEntity<List<LeafSmsTemplate>> getAllTemplates(
+    public ResponseEntity<fr.iolabs.leaf.common.pagination.PaginationResponse<LeafSmsTemplate>> getAllTemplates(
             @RequestParam(required = false) Integer limit,
             @RequestParam(required = false) Integer offset) {
         List<LeafSmsTemplate> templates = this.smsTemplateRepository.findAll();

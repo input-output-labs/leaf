@@ -1,7 +1,7 @@
 package fr.iolabs.leaf.scheduler;
 
 import java.time.DayOfWeek;
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -32,7 +32,7 @@ public class SchedulerService {
      */
     @Scheduled(cron = "0 */5 * * * *")
     public void executeHealthchecks() {
-        LocalDateTime now = LocalDateTime.now();
+        ZonedDateTime now = ZonedDateTime.now();
         List<Frequency> applicableFrequencies = identifyApplicableFrequencies(now);
 
         logger.debug("Applicable frequencies at {}: {}", now, applicableFrequencies);
@@ -50,7 +50,7 @@ public class SchedulerService {
      * @param now The current date and time
      * @return List of applicable frequencies
      */
-    private List<Frequency> identifyApplicableFrequencies(LocalDateTime now) {
+    private List<Frequency> identifyApplicableFrequencies(ZonedDateTime now) {
         List<Frequency> frequencies = new ArrayList<>();
         int hour = now.getHour();
         int minute = now.getMinute();

@@ -6,6 +6,7 @@ import fr.iolabs.leaf.authentication.model.LeafAccount;
 import fr.iolabs.leaf.authentication.model.profile.LeafAccountProfile;
 import fr.iolabs.leaf.common.emailing.LeafSendgridEmailService;
 import fr.iolabs.leaf.common.errors.BadRequestException;
+import fr.iolabs.leaf.common.errors.ForbiddenException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.common.errors.UnauthorizedException;
 import fr.iolabs.leaf.notifications.LeafNotification;
@@ -126,8 +127,11 @@ public class LeafOrganizationMembershipService {
 		String accountId,
 		boolean avoidLastAdminCheck
 	) {
-		if (this.coreContext.getAccount() == null || !this.coreContext.getAccount().isAdmin()) {
+		if (this.coreContext.getAccount() == null) {
 			throw new UnauthorizedException();
+		}
+		if (!this.coreContext.getAccount().isAdmin()) {
+			throw new ForbiddenException();
 		}
 		return this.removeUserFromOrganizationInternal(organization, accountId, false, avoidLastAdminCheck);
 	}

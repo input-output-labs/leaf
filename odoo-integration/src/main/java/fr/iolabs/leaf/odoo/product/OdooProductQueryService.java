@@ -38,6 +38,10 @@ public class OdooProductQueryService {
 	}
 
 	public List<OdooProduct> listProducts(OdooCredentials credentials, Integer limit) {
+		return this.listProducts(credentials, limit, 0);
+	}
+
+	public List<OdooProduct> listProducts(OdooCredentials credentials, Integer limit, int offset) {
 		int safeLimit = sanitizeLimit(limit);
 		try {
 			int uid = this.odooRpcClient.authenticate(credentials);
@@ -46,7 +50,7 @@ public class OdooProductQueryService {
 			List<String> fields = this.resolveProductFields(availableFields, true);
 			List<Object> domain = List.of(List.of("active", "=", true));
 			List<Map<String, Object>> rows =
-				this.odooRpcClient.searchRead(credentials, uid, PRODUCT_MODEL, domain, fields, safeLimit, "name asc");
+				this.odooRpcClient.searchRead(credentials, uid, PRODUCT_MODEL, domain, fields, safeLimit, offset, "name asc");
 			List<OdooProduct> products = new ArrayList<>();
 			for (Map<String, Object> row : rows) {
 				products.add(this.mapProduct(row, credentials, true));

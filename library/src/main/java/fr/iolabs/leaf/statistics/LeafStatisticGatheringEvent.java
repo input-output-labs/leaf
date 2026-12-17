@@ -1,6 +1,6 @@
 package fr.iolabs.leaf.statistics;
 
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 
 import org.springframework.context.ApplicationEvent;
 
@@ -8,9 +8,9 @@ public class LeafStatisticGatheringEvent extends ApplicationEvent {
 	private static final long serialVersionUID = 3339748867382226670L;
 
 	private StatisticsGatherer gatherer;
-	private LocalDateTime lastGathering;
+	private ZonedDateTime lastGathering;
 
-	public LeafStatisticGatheringEvent(Object source, StatisticsGatherer gatherer, LocalDateTime lastGathering) {
+	public LeafStatisticGatheringEvent(Object source, StatisticsGatherer gatherer, ZonedDateTime lastGathering) {
 		super(source);
 		this.gatherer = gatherer;
 		this.lastGathering = lastGathering;
@@ -20,7 +20,7 @@ public class LeafStatisticGatheringEvent extends ApplicationEvent {
 		return gatherer;
 	}
 
-	public LocalDateTime getLastGathering() {
+	public ZonedDateTime getLastGathering() {
 		return lastGathering;
 	}
 }

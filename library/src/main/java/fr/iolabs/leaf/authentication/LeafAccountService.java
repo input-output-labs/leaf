@@ -25,6 +25,8 @@ import fr.iolabs.leaf.authentication.actions.ResetPasswordAction;
 import fr.iolabs.leaf.authentication.actions.AccountVerification;
 import fr.iolabs.leaf.authentication.actions.ChangePasswordAction;
 import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
+import fr.iolabs.leaf.common.pagination.ListWindow;
+import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.authentication.read.AccountSearchCriteria;
 import fr.iolabs.leaf.authentication.read.AccountSearchOrder;
 import fr.iolabs.leaf.authentication.read.AccountSearchResponse;
@@ -313,7 +315,7 @@ public class LeafAccountService {
 		String secretKey = StringHasher.hashString(System.currentTimeMillis() + me.getEmail());
 		privateToken.setAccountId(me.getId());
 		privateToken.setSecretKey(secretKey);
-		privateToken.setCreated(LocalDate.now());
+		privateToken.setCreated(java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC));
 
 		String jwt = this.tokenService.createPrivateTokenJWT(privateToken);
 
@@ -445,10 +447,12 @@ public class LeafAccountService {
 		return this.accountRepository.findAccountByEmail(email) != null;
 	}
 
-	public AccountSearchResponse search(AccountSearchCriteria criteria) {
+	public PaginationResponse<LeafAccount> search(AccountSearchCriteria criteria) {
 		if (criteria == null) {
 			criteria = new AccountSearchCriteria();
 		}
+		int limit = ListWindow.resolveLimit(criteria.getLimit());
+		int offset = ListWindow.resolveOffset(criteria.getOffset());
 
 		Query query = new Query();
 		if (Strings.isNotBlank(criteria.getEmail())) {
@@ -458,14 +462,13 @@ public class LeafAccountService {
 		long totalCount = this.mongoTemplate.count(query, LeafAccount.class);
 
 		query.with(this.resolveSort(criteria.getOrderBy()));
-		query.with(PageRequest.of(criteria.getPage(), criteria.getPageSize()));
+		query.skip(offset);
+		query.limit(limit);
 
 		List<LeafAccount> accounts = this.privacyHelper
 				.protectAccounts(this.mongoTemplate.find(query, LeafAccount.class));
 
-		int pageCount = (int) Math.ceil((double) totalCount / criteria.getPageSize());
-
-		return new AccountSearchResponse(accounts, totalCount, pageCount, criteria.getPage());
+		return PaginationResponse.of(accounts, totalCount, limit, offset);
 	}
 
 	private Sort resolveSort(AccountSearchOrder orderBy) {

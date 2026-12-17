@@ -14,6 +14,8 @@ import fr.iolabs.leaf.organization.policies.LeafOrganizationPoliciesService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import fr.iolabs.leaf.common.pagination.ListWindow;
+import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -137,10 +139,12 @@ public class LeafOrganizationService {
         return false;
 	}
 
-	public OrganizationSearchResponse search(OrganizationSearchCriteria criteria) {
+	public PaginationResponse<LeafOrganization> search(OrganizationSearchCriteria criteria) {
 		if (criteria == null) {
 			criteria = new OrganizationSearchCriteria();
 		}
+		int limit = ListWindow.resolveLimit(criteria.getLimit());
+		int offset = ListWindow.resolveOffset(criteria.getOffset());
 
 		Query countQuery = new Query();
 		if (Strings.isNotBlank(criteria.getName())) {
@@ -153,12 +157,13 @@ public class LeafOrganizationService {
 		if (Strings.isNotBlank(criteria.getName())) {
 			pageQuery.addCriteria(Criteria.where("name").regex(Pattern.quote(criteria.getName().trim()), "i"));
 		}
-		pageQuery.with(PageRequest.of(criteria.getPage(), criteria.getPageSize(), this.resolveSort(criteria.getOrderBy())));
+		pageQuery.with(this.resolveSort(criteria.getOrderBy()));
+		pageQuery.skip(offset);
+		pageQuery.limit(limit);
 
 		List<LeafOrganization> organizations = this.mongoTemplate.find(pageQuery, LeafOrganization.class);
-		int pageCount = (int) Math.ceil((double) totalCount / criteria.getPageSize());
 
-		return new OrganizationSearchResponse(organizations, totalCount, pageCount, criteria.getPage());
+		return PaginationResponse.of(organizations, totalCount, limit, offset);
 	}
 
 	private Sort resolveSort(OrganizationSearchOrder orderBy) {

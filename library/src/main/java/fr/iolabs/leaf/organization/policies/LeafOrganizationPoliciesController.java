@@ -32,7 +32,7 @@ public class LeafOrganizationPoliciesController {
 	@CrossOrigin
 	@LeafEligibilityCheck({"managePolicies"})
 	@Scope("organization:write")
-	@PutMapping("/roles/{roleName}")
+	@PatchMapping("/roles/{roleName}")
 	public LeafOrganization updateRole(@PathVariable String roleName, @RequestBody OrganizationRole role) {
 		if (roleName == null || roleName.isBlank()) {
 			throw new BadRequestException("Role name must not be empty");

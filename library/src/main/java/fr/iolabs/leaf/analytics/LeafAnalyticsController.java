@@ -30,7 +30,7 @@ public class LeafAnalyticsController {
 	@PermitAll
 	@PostMapping()
 	public void insertAnalytics(@RequestBody List<LeafAnalyticEvent> events) {
-		ZonedDateTime now = ZonedDateTime.now();
+		ZonedDateTime now = ZonedDateTime.now(java.time.ZoneOffset.UTC);
 
 		List<LeafAnalyticEvent> eventsToSave = events.stream().filter(LeafAnalyticEvent::isValid).map(event -> {
 			if (event.getCreationDate() == null) {

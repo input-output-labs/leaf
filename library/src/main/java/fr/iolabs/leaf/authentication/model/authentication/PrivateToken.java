@@ -1,13 +1,14 @@
 package fr.iolabs.leaf.authentication.model.authentication;
 
 import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
 public class PrivateToken {
 
     private String name;
-    private LocalDate created;
+    private ZonedDateTime created;
     private LocalDate expiration;
     private String accountId;
     private String secretKey;
@@ -43,11 +44,11 @@ public class PrivateToken {
     }
 
 
-    public LocalDate getCreated() {
+    public ZonedDateTime getCreated() {
         return created;
     }
 
-    public void setCreated(LocalDate created) {
+    public void setCreated(ZonedDateTime created) {
         this.created = created;
     }
 

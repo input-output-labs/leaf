@@ -1,38 +1,40 @@
 package fr.iolabs.leaf.authentication.model;
 
-import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 
 public class ResourceMetadata {
-	protected LocalDateTime creationDate;
-	protected LocalDateTime lastModification;
+	protected ZonedDateTime creationDate;
+	protected ZonedDateTime lastModification;
 
 	private ResourceMetadata() {
 	}
 
 	public static ResourceMetadata create() {
 		ResourceMetadata newResourceMetadata = new ResourceMetadata();
-		newResourceMetadata.creationDate = LocalDateTime.now();
-		newResourceMetadata.lastModification = LocalDateTime.now();
+		ZonedDateTime now = ZonedDateTime.now(ZoneOffset.UTC);
+		newResourceMetadata.creationDate = now;
+		newResourceMetadata.lastModification = now;
 		return newResourceMetadata;
 	}
 
 	public void updateLastModification() {
-		this.lastModification = LocalDateTime.now();
+		this.lastModification = ZonedDateTime.now(ZoneOffset.UTC);
 	}
 
-	public LocalDateTime getCreationDate() {
+	public ZonedDateTime getCreationDate() {
 		return creationDate;
 	}
 
-	public void setCreationDate(LocalDateTime creationDate) {
+	public void setCreationDate(ZonedDateTime creationDate) {
 		this.creationDate = creationDate;
 	}
 
-	public LocalDateTime getLastModification() {
+	public ZonedDateTime getLastModification() {
 		return lastModification;
 	}
 
-	public void setLastModification(LocalDateTime lastModification) {
+	public void setLastModification(ZonedDateTime lastModification) {
 		this.lastModification = lastModification;
 	}
 }

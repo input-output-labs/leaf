@@ -40,25 +40,31 @@ class PaginationTest {
 	}
 
 	@Test
-	void historicalListDefaultsToFiftyWhenLimitIsAbsent() {
+	void historicalListDefaultsToTwentyWhenLimitIsAbsent() {
 		List<String> items = new java.util.ArrayList<>();
-		for (int i = 0; i < 60; i++) {
+		for (int i = 0; i < 25; i++) {
 			items.add("item-" + i);
 		}
 
-		assertEquals(ListWindow.DEFAULT_LIMIT, ListWindow.apply(items, null, null).size());
-		assertEquals("item-0", ListWindow.apply(items, null, null).get(0));
-		assertEquals("item-10", ListWindow.apply(items, null, 10).get(0));
-		assertEquals(ListWindow.DEFAULT_LIMIT, ListWindow.apply(items, null, 10).size());
+		PaginationResponse<String> page = ListWindow.apply(items, null, null);
+		PaginationResponse<String> shifted = ListWindow.apply(items, null, 10);
+
+		assertEquals(PaginationRequest.DEFAULT_LIMIT, page.getItems().size());
+		assertEquals(25, page.getPagination().getTotal());
+		assertEquals("item-0", page.getItems().get(0));
+		assertTrue(page.getPagination().isHasMore());
+		assertEquals("item-10", shifted.getItems().get(0));
+		assertEquals(15, shifted.getItems().size());
+		assertFalse(shifted.getPagination().isHasMore());
 	}
 
 	@Test
 	void historicalListAppliesOptionalWindowAndRejectsOutOfRangeValues() {
 		List<String> items = List.of("a", "b", "c", "d");
 
-		assertEquals(List.of("c", "d"), ListWindow.apply(items, 2, 2));
-		assertEquals(List.of("b", "c", "d"), ListWindow.apply(items, null, 1));
-		assertEquals(List.of(), ListWindow.apply(items, 2, 10));
+		assertEquals(List.of("c", "d"), ListWindow.apply(items, 2, 2).getItems());
+		assertEquals(List.of("b", "c", "d"), ListWindow.apply(items, null, 1).getItems());
+		assertEquals(List.of(), ListWindow.apply(items, 2, 10).getItems());
 		assertThrows(BadRequestException.class, () -> ListWindow.apply(items, 0, 0));
 		assertThrows(BadRequestException.class, () -> ListWindow.apply(items, 101, 0));
 		assertThrows(BadRequestException.class, () -> ListWindow.apply(items, null, -1));

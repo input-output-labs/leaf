@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.authentication.read.LeafAccountReadController;
 import fr.iolabs.leaf.common.errors.NotFoundException;
+import fr.iolabs.leaf.common.pagination.PaginationRequest;
 import fr.iolabs.leaf.eligibilities.LeafEligibilitiesController;
 import fr.iolabs.leaf.notifications.LeafNotificationController;
 import fr.iolabs.leaf.organization.LeafOrganizationController;
@@ -49,7 +50,7 @@ public class SetupController {
 		}
 
 		if (notifications) {
-			response.setNotifications(this.leafNotificationController.listMyNotifications());
+			response.setNotifications(this.leafNotificationController.listMyNotifications(PaginationRequest.MAX_LIMIT, 0).getItems());
 		}
 
 		if (organizations) {

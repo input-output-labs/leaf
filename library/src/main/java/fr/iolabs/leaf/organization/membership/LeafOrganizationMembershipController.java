@@ -4,6 +4,7 @@ import fr.iolabs.leaf.authentication.model.LeafAccount;
 import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.pagination.ListWindow;
+import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.annotations.LeafEligibilityCheck;
 import fr.iolabs.leaf.common.annotations.MandatoryOrganization;
@@ -42,7 +43,7 @@ public class LeafOrganizationMembershipController {
 	@CrossOrigin
 	@Scope("organization:read")
 	@GetMapping("/{organizationId}/members")
-	public List<LeafAccount> listOrganizationUsers(
+	public PaginationResponse<LeafAccount> listOrganizationUsers(
 			@PathVariable String organizationId,
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {
@@ -66,7 +67,7 @@ public class LeafOrganizationMembershipController {
 	@CrossOrigin
 	@LeafEligibilityCheck({"manageMembers"})
 	@Scope("organization:write")
-	@PutMapping("/selected/members/{accountId}/role")
+	@PatchMapping("/selected/members/{accountId}/role")
 	public LeafOrganization setUserRole(@PathVariable String accountId, @RequestBody SetMemberRoleAction action) {
 		if (accountId == null || accountId.isBlank()) {
 			throw new BadRequestException("Account id must not be empty");

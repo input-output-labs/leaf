@@ -11,6 +11,7 @@ import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.pagination.ListWindow;
+import fr.iolabs.leaf.common.pagination.PaginationResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -44,7 +45,7 @@ public class LeafAccountReadController {
 	@GetMapping("/all")
 	@AdminOnly
 	@Scope("admin:account:read")
-	public List<LeafAccount> listUsers(
+	public PaginationResponse<LeafAccount> listUsers(
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {
 		List<LeafAccount> accounts = this.accountRepository.findAll();
@@ -55,7 +56,7 @@ public class LeafAccountReadController {
 	@PostMapping("/search")
 	@AdminOnly
 	@Scope("admin:account:read")
-	public AccountSearchResponse searchUsers(@RequestBody AccountSearchCriteria criteria) {
+	public PaginationResponse<LeafAccount> searchUsers(@RequestBody AccountSearchCriteria criteria) {
 		return this.accountService.search(criteria);
 	}
 
@@ -71,8 +72,13 @@ public class LeafAccountReadController {
 	@AdminOnly
 	@Scope("admin:account:read")
 	@GetMapping("/autocomplete")
-	public List<LeafAccount> autocomplete(@RequestParam("input") String input) {
-		return this.privacyHelper
-				.protectAccounts(this.accountRepository.findByUsernameLike(input, PageRequest.of(0, 10)));
+	public PaginationResponse<LeafAccount> autocomplete(@RequestParam("input") String input,
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
+		int resolvedLimit = ListWindow.resolveLimit(limit);
+		int resolvedOffset = ListWindow.resolveOffset(offset);
+		List<LeafAccount> accounts = this.privacyHelper.protectAccounts(this.accountRepository
+				.findByUsernameLike(input, PageRequest.of(0, resolvedOffset + resolvedLimit)));
+		return ListWindow.apply(accounts, resolvedLimit, resolvedOffset);
 	}
 }

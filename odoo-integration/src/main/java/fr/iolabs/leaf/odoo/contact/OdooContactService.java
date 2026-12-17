@@ -48,6 +48,10 @@ public class OdooContactService {
 	}
 
 	public List<OdooContact> listContacts(OdooCredentials credentials, Integer limit, String query) {
+		return this.listContacts(credentials, limit, 0, query);
+	}
+
+	public List<OdooContact> listContacts(OdooCredentials credentials, Integer limit, int offset, String query) {
 		int safeLimit = sanitizeLimit(limit);
 		String normalizedQuery = this.normalizeQuery(query);
 		try {
@@ -63,6 +67,7 @@ public class OdooContactService {
 						domain,
 						fieldSelection.fields(),
 						safeLimit,
+						offset,
 						order
 					);
 			List<OdooContact> contacts = mapContacts(rows, fieldSelection.companyFieldName());

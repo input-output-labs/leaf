@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -24,14 +24,16 @@ import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.authentication.LeafAccountRepository;
 import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.pagination.ListWindow;
+import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.emailing.models.BatchCreationAction;
 import fr.iolabs.leaf.common.emailing.models.BatchCreationTestingReport;
 import fr.iolabs.leaf.common.emailing.models.EmailingBatch;
 import fr.iolabs.leaf.common.emailing.models.LeafEmailingCategory;
+import fr.iolabs.leaf.common.errors.BadRequestException;
+import fr.iolabs.leaf.common.errors.ForbiddenException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
-import fr.iolabs.leaf.common.errors.UnauthorizedException;
 
 @RestController
 @RequestMapping("/api/emailing")
@@ -61,7 +63,7 @@ public class EmailingController {
 	@AdminOnly
 	@Scope("admin:messaging:read")
 	@GetMapping("/categories")
-	public List<LeafEmailingCategory> findAllCategories(
+	public PaginationResponse<LeafEmailingCategory> findAllCategories(
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {
 		List<LeafEmailingCategory> categories = new ArrayList<LeafEmailingCategory>();
@@ -106,10 +108,10 @@ public class EmailingController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:messaging:write")
-	@PutMapping("/categories/{id}")
+	@PatchMapping("/categories/{id}")
 	public LeafEmailingCategory updateCategory(@PathVariable String id, @RequestBody LeafEmailingCategory newCategory) {
 		if ("0".equals(id)) {
-			throw new UnauthorizedException("Cannot update admin category");
+			throw new ForbiddenException("Cannot update admin category");
 		}
 		LeafEmailingCategory existingCategory = this.findCategoryById(id);
 		existingCategory.setName(newCategory.getName());
@@ -123,7 +125,7 @@ public class EmailingController {
 	@DeleteMapping("/categories/{id}")
 	public LeafEmailingCategory deleteCategory(@PathVariable String id) {
 		if ("0".equals(id)) {
-			throw new UnauthorizedException("Cannot delete admin category");
+			throw new ForbiddenException("Cannot delete admin category");
 		}
 		LeafEmailingCategory existingCategory = this.findCategoryById(id);
 		this.emailingCategoryRepository.delete(existingCategory);
@@ -134,7 +136,7 @@ public class EmailingController {
 	@AdminOnly
 	@Scope("admin:messaging:read")
 	@GetMapping("/batch")
-	public List<LeafEmailingCategory> findAllBatches(
+	public PaginationResponse<LeafEmailingCategory> findAllBatches(
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {
 		List<LeafEmailingCategory> categories = new ArrayList<LeafEmailingCategory>();
@@ -173,7 +175,7 @@ public class EmailingController {
 		BatchCreationTestingReport report = generateReportObject(batchCreationAction);
 
 		if (!report.canTest()) {
-			throw new UnauthorizedException(
+			throw new BadRequestException(
 					"Cannot create batch with given input. Use '/batch/test' to understand the rejection");
 		}
 

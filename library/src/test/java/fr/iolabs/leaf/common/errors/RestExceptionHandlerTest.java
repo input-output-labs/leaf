@@ -34,8 +34,8 @@ class RestExceptionHandlerTest {
 				.andExpect(status().isBadRequest())
 				.andExpect(content().contentTypeCompatibleWith(RestExceptionHandler.PROBLEM_JSON))
 				.andExpect(jsonPath("$.status").value(400))
-				.andExpect(jsonPath("$.message").value("Bad request - missing name"))
 				.andExpect(jsonPath("$.detail").value("Bad request - missing name"))
+				.andExpect(jsonPath("$.message").doesNotExist())
 				.andExpect(jsonPath("$.title").value("Bad request"))
 				.andExpect(jsonPath("$.code").value(ProblemCodes.INVALID_REQUEST))
 				.andExpect(jsonPath("$.type").value(ProblemDetail.TYPE_BASE + "invalid-request"))
@@ -48,7 +48,7 @@ class RestExceptionHandlerTest {
 		mockMvc.perform(get("/api/probe/unauthorized"))
 				.andExpect(status().isUnauthorized())
 				.andExpect(jsonPath("$.status").value(401))
-				.andExpect(jsonPath("$.message").value("Unauthorized - eligibility check is false for admin"))
+				.andExpect(jsonPath("$.detail").value("Unauthorized - eligibility check is false for admin"))
 				.andExpect(jsonPath("$.code").value(ProblemCodes.UNAUTHORIZED))
 				.andExpect(jsonPath("$.title").value("Unauthorized"));
 	}
@@ -57,7 +57,7 @@ class RestExceptionHandlerTest {
 	void notFoundKeepsLegacyEmptyDetail() throws Exception {
 		mockMvc.perform(get("/api/probe/not-found"))
 				.andExpect(status().isNotFound())
-				.andExpect(jsonPath("$.message").value("Resource not found - "))
+				.andExpect(jsonPath("$.detail").value("Resource not found - "))
 				.andExpect(jsonPath("$.code").value(ProblemCodes.RESOURCE_NOT_FOUND))
 				.andExpect(jsonPath("$.title").value("Resource not found"));
 	}
@@ -66,7 +66,7 @@ class RestExceptionHandlerTest {
 	void declaredInternalErrorStillExposesItsMessage() throws Exception {
 		mockMvc.perform(get("/api/probe/internal"))
 				.andExpect(status().isInternalServerError())
-				.andExpect(jsonPath("$.message").value("Internal Server Error - Cannot create plan subscription"))
+				.andExpect(jsonPath("$.detail").value("Internal Server Error - Cannot create plan subscription"))
 				.andExpect(jsonPath("$.code").value(ProblemCodes.INTERNAL_ERROR))
 				.andExpect(jsonPath("$.title").value("Internal Server Error"));
 	}
@@ -76,7 +76,6 @@ class RestExceptionHandlerTest {
 		mockMvc.perform(get("/api/probe/unexpected"))
 				.andExpect(status().isInternalServerError())
 				.andExpect(content().contentTypeCompatibleWith(MediaType.parseMediaType("application/problem+json")))
-				.andExpect(jsonPath("$.message").value("Internal Server Error"))
 				.andExpect(jsonPath("$.detail").value("Internal Server Error"))
 				.andExpect(jsonPath("$.code").value(ProblemCodes.INTERNAL_ERROR))
 				.andExpect(content().string(not(containsString("db.account.find"))));
@@ -88,7 +87,7 @@ class RestExceptionHandlerTest {
 				.andExpect(status().isUnprocessableEntity())
 				.andExpect(content().contentTypeCompatibleWith(RestExceptionHandler.PROBLEM_JSON))
 				.andExpect(jsonPath("$.code").value(ProblemCodes.VALIDATION_ERROR))
-				.andExpect(jsonPath("$.message").value("Validation failed"))
+				.andExpect(jsonPath("$.detail").value("Validation failed"))
 				.andExpect(jsonPath("$.errors[0].field").value("partnerId"))
 				.andExpect(jsonPath("$.errors[0].code").value("INVALID_VALUE"))
 				.andExpect(jsonPath("$.errors[1].field").value("lines"))
@@ -101,7 +100,7 @@ class RestExceptionHandlerTest {
 				.andExpect(status().isConflict())
 				.andExpect(jsonPath("$.code").value(ProblemCodes.INVALID_STATE_TRANSITION))
 				.andExpect(jsonPath("$.title").value("Invalid resource state"))
-				.andExpect(jsonPath("$.message").value("Invalid resource state - The Odoo quote is cancelled and cannot be invoiced"));
+				.andExpect(jsonPath("$.detail").value("Invalid resource state - The Odoo quote is cancelled and cannot be invoiced"));
 	}
 
 	@Test
@@ -111,7 +110,7 @@ class RestExceptionHandlerTest {
 				.andExpect(content().contentTypeCompatibleWith(RestExceptionHandler.PROBLEM_JSON))
 				.andExpect(jsonPath("$.status").value(405))
 				.andExpect(jsonPath("$.code").value(ProblemCodes.METHOD_NOT_ALLOWED))
-				.andExpect(jsonPath("$.message").value("Method Not Allowed"))
+				.andExpect(jsonPath("$.detail").value("Method Not Allowed"))
 				.andExpect(header().string("Allow", containsString("POST")));
 	}
 

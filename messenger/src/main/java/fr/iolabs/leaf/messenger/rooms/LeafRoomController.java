@@ -38,7 +38,7 @@ public class LeafRoomController {
 	@CrossOrigin
 	@Scope("messenger:read")
 	@GetMapping
-	public List<Room> listAllRooms(
+	public fr.iolabs.leaf.common.pagination.PaginationResponse<Room> listAllRooms(
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {
 		return ListWindow.apply(this.roomRepository.findAll(), limit, offset);

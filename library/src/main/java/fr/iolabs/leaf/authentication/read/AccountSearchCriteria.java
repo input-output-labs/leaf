@@ -3,8 +3,8 @@ package fr.iolabs.leaf.authentication.read;
 public class AccountSearchCriteria {
 	private String email;
 	private AccountSearchOrder orderBy = AccountSearchOrder.FIRST_REGISTERED;
-	private int page = 0;
-	private int pageSize = 10;
+	private Integer limit;
+	private Integer offset;
 
 	public String getEmail() {
 		return email;
@@ -22,19 +22,19 @@ public class AccountSearchCriteria {
 		this.orderBy = orderBy != null ? orderBy : AccountSearchOrder.FIRST_REGISTERED;
 	}
 
-	public int getPage() {
-		return page;
+	public Integer getLimit() {
+		return limit;
 	}
 
-	public void setPage(int page) {
-		this.page = Math.max(0, page);
+	public void setLimit(Integer limit) {
+		this.limit = limit;
 	}
 
-	public int getPageSize() {
-		return pageSize;
+	public Integer getOffset() {
+		return offset;
 	}
 
-	public void setPageSize(int pageSize) {
-		this.pageSize = pageSize > 0 ? pageSize : 10;
+	public void setOffset(Integer offset) {
+		this.offset = offset;
 	}
 }

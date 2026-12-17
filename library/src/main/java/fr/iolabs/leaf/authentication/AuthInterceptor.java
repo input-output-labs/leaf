@@ -1,6 +1,8 @@
 package fr.iolabs.leaf.authentication;
 
 import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
@@ -36,6 +38,7 @@ import fr.iolabs.leaf.common.annotations.MandatoryOrganization;
 import fr.iolabs.leaf.common.annotations.PermitWithXApiKey;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
+import fr.iolabs.leaf.common.errors.ForbiddenException;
 import fr.iolabs.leaf.common.errors.UnauthorizedException;
 
 public class AuthInterceptor extends HandlerInterceptorAdapter {
@@ -79,10 +82,14 @@ public class AuthInterceptor extends HandlerInterceptorAdapter {
 			boolean leafCustomAuthorization = method.hasMethodAnnotation(LeafCustomAuthorization.class);
 			
 			if (leafCustomAuthorization) {
+				this.findConnectedAccount(request, method);
 				String customAuthorization = method.getMethodAnnotation(LeafCustomAuthorization.class).value();
 				LeafCustomAuthorizationEvent event = new LeafCustomAuthorizationEvent(this, customAuthorization, request, method);
 				this.applicationEventPublisher.publishEvent(event);
 				if (event.getError() != null) {
+					if (this.coreContext.getAccount() != null) {
+						throw new ForbiddenException(event.getError());
+					}
 					throw new UnauthorizedException(event.getError());
 				}
 			} else {
@@ -106,11 +113,11 @@ public class AuthInterceptor extends HandlerInterceptorAdapter {
 
 						boolean isAdmin = this.coreContext.getAccount().isAdmin();
 						if (adminOnly && !isAdmin) {
-							throw new UnauthorizedException();
+							throw new ForbiddenException();
 						}
 						boolean isOrganizationMember = this.isOrganizationMember();
 						if (mandatoryOrganization && !isOrganizationMember) {
-							throw new UnauthorizedException();
+							throw new ForbiddenException();
 						}
 						if (leafEligibilityCheck) {
 							String[] eligibilityKeys = method.getMethodAnnotation(LeafEligibilityCheck.class).value();
@@ -120,7 +127,7 @@ public class AuthInterceptor extends HandlerInterceptorAdapter {
 							for (String eligibilityKey : eligibilities.keySet()) {
 								LeafEligibility eligibility = eligibilities.get(eligibilityKey);
 								if (eligibility == null || !eligibility.eligible) {
-									throw new UnauthorizedException("eligibility check is false for " + eligibilityKey);
+									throw new ForbiddenException("eligibility check is false for " + eligibilityKey);
 								}
 							}
 						}
@@ -184,17 +191,17 @@ public class AuthInterceptor extends HandlerInterceptorAdapter {
 				}
 
 				LocalDate expiration = matchingToken.get().getExpiration();
-				if (expiration != null && expiration.isBefore(LocalDate.now())) {
+				if (expiration != null && expiration.isBefore(ZonedDateTime.now(ZoneOffset.UTC).toLocalDate())) {
 					throw new UnauthorizedException("Access token expired");
 				}
 
 				Scope requiredScope = method.getMethodAnnotation(Scope.class);
 				if (requiredScope == null) {
-					throw new UnauthorizedException("Access token scope rejected");
+					throw new ForbiddenException("Access token scope rejected");
 				}
 				Set<String> grantedScopes = matchingToken.get().getScopes();
 				if (grantedScopes == null || !grantedScopes.contains(requiredScope.value())) {
-					throw new UnauthorizedException("Access token scope rejected");
+					throw new ForbiddenException("Access token scope rejected");
 				}
 			}
 

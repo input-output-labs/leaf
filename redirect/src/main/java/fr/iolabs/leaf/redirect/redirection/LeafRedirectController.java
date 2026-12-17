@@ -36,7 +36,7 @@ public class LeafRedirectController {
 	@AdminOnly
 	@Scope("admin:redirection:read")
 	@GetMapping("/batches")
-	public List<LeafRedirectionCreationBatch> listAllRedirectionCreationBatches(
+	public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafRedirectionCreationBatch> listAllRedirectionCreationBatches(
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {
 		return ListWindow.apply(this.redirectionCreationBatchRepository.findAll(), limit, offset);
@@ -100,7 +100,7 @@ public class LeafRedirectController {
 	@AdminOnly
 	@Scope("admin:redirection:read")
 	@GetMapping
-	public List<LeafRedirection> listAllRedirections(
+	public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafRedirection> listAllRedirections(
 			@RequestParam(name = "batchId", required = true) String batchId,
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {

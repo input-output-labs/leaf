@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.pagination.ListWindow;
+import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.annotations.MandatoryOrganization;
@@ -64,7 +66,7 @@ public class LeafServiceController {
     @CrossOrigin
     @Scope("payment:read")
     @GetMapping("/options")
-    public List<LeafService> listAvailableServices(
+    public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafService> listAvailableServices(
             @RequestParam(required = false) Integer limit,
             @RequestParam(required = false) Integer offset) {
         return ListWindow.apply(leafServiceService.fetchAvailableServices(), limit, offset);
@@ -87,7 +89,7 @@ public class LeafServiceController {
     @AdminOnly
     @CrossOrigin
     @Scope("admin:payment:write")
-    @PutMapping("/{id}")
+    @PatchMapping("/{id}")
     public LeafService updateService(@PathVariable String id, @RequestBody LeafService updatedService) {
         return leafServiceService.updateService(id, updatedService);
     }
@@ -110,7 +112,7 @@ public class LeafServiceController {
     @CrossOrigin
     @Scope("payment:read")
     @GetMapping("/organization/{organizationId}")
-    public List<LeafService> getServicesByOrganization(
+    public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafService> getServicesByOrganization(
             @PathVariable String organizationId,
             @RequestParam(required = false) Integer limit,
             @RequestParam(required = false) Integer offset) {
@@ -137,7 +139,7 @@ public class LeafServiceController {
     @MandatoryOrganization
     @Scope("payment:read")
     @GetMapping("/my-organization")
-    public List<LeafService> getMyOrganizationServices(
+    public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafService> getMyOrganizationServices(
             @RequestParam(required = false) Integer limit,
             @RequestParam(required = false) Integer offset) {
         return ListWindow.apply(
@@ -152,7 +154,7 @@ public class LeafServiceController {
     @CrossOrigin
     @Scope("payment:read")
     @GetMapping("/my-account")
-    public List<LeafService> getMyAccountServices(
+    public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafService> getMyAccountServices(
             @RequestParam(required = false) Integer limit,
             @RequestParam(required = false) Integer offset) {
         return ListWindow.apply(
@@ -168,7 +170,7 @@ public class LeafServiceController {
     @CrossOrigin
     @Scope("admin:payment:read")
     @GetMapping("/search")
-    public List<LeafService> getServicesByKeyAndAttachment(
+    public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafService> getServicesByKeyAndAttachment(
             @RequestParam String key,
             @RequestParam PlanAttachment attachmentType,
             @RequestParam String attachedTo,
@@ -187,7 +189,7 @@ public class LeafServiceController {
     @CrossOrigin
     @Scope("admin:payment:read")
     @GetMapping
-    public List<LeafService> getAllServices(
+    public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafService> getAllServices(
             @RequestParam(required = false) Integer limit,
             @RequestParam(required = false) Integer offset) {
         return ListWindow.apply(leafServiceService.getAllServices(), limit, offset);

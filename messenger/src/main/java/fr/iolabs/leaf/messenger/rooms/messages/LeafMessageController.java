@@ -14,7 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Random;
 
@@ -35,7 +35,7 @@ public class LeafMessageController {
     @CrossOrigin
     @Scope("messenger:read")
     @GetMapping(path="/messages")
-    public List<Message> listAllMessages(
+    public fr.iolabs.leaf.common.pagination.PaginationResponse<Message> listAllMessages(
             @PathVariable String roomId,
             @RequestParam(required = false) Integer limit,
             @RequestParam(required = false) Integer offset) {
@@ -72,7 +72,7 @@ public class LeafMessageController {
         message.setAttachedFileUrl(from.getAttachedFileUrl());
         message.setId(messageId);
         message.setOwnerId(this.coreContext.getAccount().getId());
-        message.setCreatedAt(LocalDateTime.now());
+        message.setCreatedAt(java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC));
 
         room.getMessages().add(message);
 

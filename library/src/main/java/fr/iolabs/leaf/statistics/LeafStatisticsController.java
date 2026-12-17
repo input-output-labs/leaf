@@ -30,7 +30,7 @@ public class LeafStatisticsController {
 	@AdminOnly
 	@Scope("admin:statistics:read")
 	@GetMapping
-	public List<LeafStatistic> listStatistics(
+	public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafStatistic> listStatistics(
 			@RequestParam(required = false) Integer limit,
 			@RequestParam(required = false) Integer offset) {
 		List<LeafStatistic> statistics = this.statisticsRepository.findAll().stream()

@@ -19,7 +19,6 @@ public class ProblemDetail {
 	private String instance;
 	private String code;
 	private List<ProblemFieldError> errors;
-	private String message;
 
 	public static ProblemDetail fromWebException(WebException exception, String instance) {
 		String detail = exception.getName();
@@ -48,7 +47,6 @@ public class ProblemDetail {
 		problem.detail = detail;
 		problem.instance = instance;
 		problem.code = code;
-		problem.message = detail;
 		return problem;
 	}
 
@@ -93,9 +91,5 @@ public class ProblemDetail {
 
 	public void setErrors(List<ProblemFieldError> errors) {
 		this.errors = errors;
-	}
-
-	public String getMessage() {
-		return message;
 	}
 }

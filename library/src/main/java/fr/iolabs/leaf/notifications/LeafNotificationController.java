@@ -11,15 +11,18 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.common.annotations.Scope;
+import fr.iolabs.leaf.common.pagination.ListWindow;
+import fr.iolabs.leaf.common.pagination.PaginationRequest;
+import fr.iolabs.leaf.common.pagination.PaginationResponse;
 
 @RestController
 @RequestMapping("/api/notifications")
 public class LeafNotificationController {
-	private static final long MAX_NOTIFICATION_RETURNED = 50; 
 
 	@Resource(name = "coreContext")
 	private LeafContext coreContext;
@@ -30,20 +33,23 @@ public class LeafNotificationController {
 	@CrossOrigin
 	@Scope("account:read")
 	@GetMapping("/mine")
-	public List<LeafNotification> listMyNotifications() {
-		return this.notificationRepository.findUINotificationPerAccountAndStatus(coreContext.getAccount().getId(),
-				new String[] { LeafNotificationChannelSendingStatus.CREATED.toString(),
-						LeafNotificationChannelSendingStatus.UI_SEEN.toString() })
+	public PaginationResponse<LeafNotification> listMyNotifications(
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
+		List<LeafNotification> notifications = this.notificationRepository
+				.findUINotificationPerAccountAndStatus(coreContext.getAccount().getId(),
+						new String[] { LeafNotificationChannelSendingStatus.CREATED.toString(),
+								LeafNotificationChannelSendingStatus.UI_SEEN.toString() })
 				.stream()
 				.sorted(Comparator.comparing(LeafNotification::getCreationDate).reversed())
-				.limit(MAX_NOTIFICATION_RETURNED)
 				.toList();
+		return ListWindow.apply(notifications, limit, offset);
 	}
 
 	@CrossOrigin
 	@Scope("account:write")
 	@PostMapping("/seen")
-	public List<LeafNotification> setNotificationsAsSeen(@RequestBody List<String> ids) {
+	public PaginationResponse<LeafNotification> setNotificationsAsSeen(@RequestBody List<String> ids) {
 		Iterable<LeafNotification> existingNotifications = this.notificationRepository.findAllById(ids);
 		for (LeafNotification existingNotification : existingNotifications) {
 			if (coreContext.getAccount().getId().equals(existingNotification.getTargetAccountId())) {
@@ -51,7 +57,9 @@ public class LeafNotificationController {
 						LeafNotificationChannelSendingStatus.UI_SEEN);
 			}
 		}
-		return this.notificationRepository.saveAll(existingNotifications);
+		List<LeafNotification> saved = this.notificationRepository.saveAll(existingNotifications);
+		int limit = Math.min(Math.max(saved.size(), 1), PaginationRequest.MAX_LIMIT);
+		return ListWindow.apply(saved, limit, null);
 	}
 
 }

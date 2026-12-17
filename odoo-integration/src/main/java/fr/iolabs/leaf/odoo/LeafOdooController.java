@@ -2,6 +2,7 @@ package fr.iolabs.leaf.odoo;
 
 import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.pagination.ListWindow;
+import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.odoo.contact.OdooContact;
@@ -61,12 +62,16 @@ public class LeafOdooController {
 	@CrossOrigin
 	@Scope("odoo:read")
 	@GetMapping("/contacts")
-	public List<OdooContact> listContacts(
+	public PaginationResponse<OdooContact> listContacts(
 		@RequestParam(name = "limit", required = false) Integer limit,
+		@RequestParam(name = "offset", required = false) Integer offset,
 		@RequestParam(name = "q", required = false) String query
 	) {
+		int resolvedLimit = ListWindow.resolveLimit(limit);
+		int resolvedOffset = ListWindow.resolveOffset(offset);
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
-		return this.odooContactService.listContacts(credentials, limit, query);
+		List<OdooContact> items = this.odooContactService.listContacts(credentials, resolvedLimit, resolvedOffset, query);
+		return remotePage(items, resolvedLimit, resolvedOffset);
 	}
 
 	@CrossOrigin
@@ -93,31 +98,37 @@ public class LeafOdooController {
 	@CrossOrigin
 	@Scope("odoo:read")
 	@GetMapping("/opportunities")
-	public List<OdooOpportunity> listOpportunities(
+	public PaginationResponse<OdooOpportunity> listOpportunities(
 		@RequestParam(name = "limit", required = false) Integer limit,
 		@RequestParam(name = "offset", required = false) Integer offset
 	) {
+		int resolvedLimit = ListWindow.resolveLimit(limit);
+		int resolvedOffset = ListWindow.resolveOffset(offset);
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
-		if (offset != null) {
-			return this.odooOpportunityService.listOpportunitiesPage(credentials, limit, offset);
-		}
-		return this.odooOpportunityService.listOpportunities(credentials, limit);
+		List<OdooOpportunity> items = this.odooOpportunityService.listOpportunitiesPage(credentials, resolvedLimit, resolvedOffset);
+		return remotePage(items, resolvedLimit, resolvedOffset);
 	}
 
 	@CrossOrigin
 	@Scope("odoo:read")
 	@GetMapping("/products")
-	public List<OdooProduct> listProducts(@RequestParam(name = "limit", required = false) Integer limit) {
+	public PaginationResponse<OdooProduct> listProducts(
+		@RequestParam(name = "limit", required = false) Integer limit,
+		@RequestParam(name = "offset", required = false) Integer offset
+	) {
+		int resolvedLimit = ListWindow.resolveLimit(limit);
+		int resolvedOffset = ListWindow.resolveOffset(offset);
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
-		return this.odooProductQueryService.listProducts(credentials, limit);
+		List<OdooProduct> items = this.odooProductQueryService.listProducts(credentials, resolvedLimit, resolvedOffset);
+		return remotePage(items, resolvedLimit, resolvedOffset);
 	}
 
 	@CrossOrigin
 	@Scope("odoo:read")
 	@PostMapping("/products/stock")
-	public List<OdooProductStock> readProductStock(@RequestBody OdooProductStockRequest request) {
+	public PaginationResponse<OdooProductStock> readProductStock(@RequestBody OdooProductStockRequest request) {
 		List<Integer> productIds = request != null ? request.getProductIds() : List.of();
-		return this.odooStockQueryService.findByProductIds(productIds);
+		return ListWindow.apply(this.odooStockQueryService.findByProductIds(productIds), null, null);
 	}
 
 	@CrossOrigin
@@ -132,7 +143,7 @@ public class LeafOdooController {
 	@CrossOrigin
 	@Scope("odoo:read")
 	@GetMapping("/quotes/signed")
-	public List<OdooQuote> listQuotesSignedBetween(
+	public PaginationResponse<OdooQuote> listQuotesSignedBetween(
 		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime from,
 		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime to,
 		@RequestParam(name = "limit", required = false) Integer limit,
@@ -161,7 +172,7 @@ public class LeafOdooController {
 	@CrossOrigin
 	@Scope("odoo:read")
 	@GetMapping("/invoices/paid")
-	public List<OdooInvoice> listInvoicesPaidBetween(
+	public PaginationResponse<OdooInvoice> listInvoicesPaidBetween(
 		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime from,
 		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime to,
 		@RequestParam(name = "limit", required = false) Integer limit,
@@ -174,7 +185,7 @@ public class LeafOdooController {
 	@CrossOrigin
 	@Scope("odoo:read")
 	@GetMapping("/invoices/unpaid")
-	public List<OdooInvoice> listInvoicesUnpaidDuringPeriod(
+	public PaginationResponse<OdooInvoice> listInvoicesUnpaidDuringPeriod(
 		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime from,
 		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime to,
 		@RequestParam(name = "limit", required = false) Integer limit,
@@ -186,5 +197,11 @@ public class LeafOdooController {
 			limit,
 			offset
 		);
+	}
+
+	private static <T> PaginationResponse<T> remotePage(List<T> items, int limit, int offset) {
+		boolean fullPage = items.size() == limit;
+		long total = fullPage ? (long) offset + items.size() + 1 : (long) offset + items.size();
+		return PaginationResponse.of(items, total, limit, offset);
 	}
 }

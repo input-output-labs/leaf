@@ -1,6 +1,7 @@
 package fr.iolabs.leaf.notifications;
 
-import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -11,7 +12,7 @@ public class LeafNotification {
 	private String id;
 	private String code;
 	private String targetAccountId;
-	private LocalDateTime creationDate;
+	private ZonedDateTime creationDate;
 	private Map<String, Object> payload;
 	private Map<LeafNotificationChannel, LeafNotificationChannelSendingStatus> channelSendingStatus;
 
@@ -24,7 +25,7 @@ public class LeafNotification {
 		notification.code = code;
 		notification.targetAccountId = targetAccountId;
 		notification.payload = payload;
-		notification.creationDate = LocalDateTime.now();
+		notification.creationDate = ZonedDateTime.now(ZoneOffset.UTC);
 		notification.channelSendingStatus = new HashMap<LeafNotificationChannel, LeafNotificationChannelSendingStatus>();
 
 		for (LeafNotificationChannel channel : LeafNotificationChannel.all()) {
@@ -57,11 +58,11 @@ public class LeafNotification {
 		this.targetAccountId = targetAccountId;
 	}
 
-	public LocalDateTime getCreationDate() {
+	public ZonedDateTime getCreationDate() {
 		return creationDate;
 	}
 
-	public void setCreationDate(LocalDateTime creationDate) {
+	public void setCreationDate(ZonedDateTime creationDate) {
 		this.creationDate = creationDate;
 	}
 

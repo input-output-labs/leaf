@@ -1,13 +1,13 @@
 package fr.iolabs.leaf.files;
 
-import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 public class LeafFileModel {
     private String id;
-    private LocalDateTime uploadDateTime;
+    private ZonedDateTime uploadDateTime;
     private byte[] file;
     private String uploaderAccountId;
     private String contentType;
@@ -19,7 +19,7 @@ public class LeafFileModel {
 
     public static LeafFileModel from(byte[] fileBytes, String contentType, String uploaderAccountId) {
         LeafFileModel file = new LeafFileModel();
-        file.uploadDateTime = LocalDateTime.now();
+        file.uploadDateTime = ZonedDateTime.now(ZoneOffset.UTC);
         file.file = fileBytes;
         file.uploaderAccountId = uploaderAccountId;
         file.contentType = contentType;
@@ -34,12 +34,11 @@ public class LeafFileModel {
         this.id = id;
     }
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    public LocalDateTime getUploadDateTime() {
+    public ZonedDateTime getUploadDateTime() {
         return uploadDateTime;
     }
 
-    public void setUploadDateTime(LocalDateTime uploadDateTime) {
+    public void setUploadDateTime(ZonedDateTime uploadDateTime) {
         this.uploadDateTime = uploadDateTime;
     }
 
