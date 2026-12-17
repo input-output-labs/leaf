@@ -1,7 +1,6 @@
 package fr.iolabs.leaf.payment.plan;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -23,6 +22,7 @@ import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.organization.LeafOrganizationRepository;
 import fr.iolabs.leaf.organization.model.LeafOrganization;
+import fr.iolabs.leaf.payment.models.PaymentMethodCheckout;
 import fr.iolabs.leaf.payment.plan.models.LeafPaymentPlan;
 import fr.iolabs.leaf.payment.plan.models.LeafPaymentPlanFeature;
 import fr.iolabs.leaf.payment.plan.models.LeafPaymentPlanInfo;
@@ -103,7 +103,7 @@ public class PlanController {
 	@CrossOrigin
 	@Scope("payment:write")
 	@PostMapping("/paymentmethod")
-	public Map<String, String> checkoutPaymentMethod() {
+	public PaymentMethodCheckout checkoutPaymentMethod() {
 		return this.planService.checkoutPaymentMethod();
 	}
 }

@@ -25,6 +25,7 @@ import fr.iolabs.leaf.organization.LeafOrganizationRepository;
 import fr.iolabs.leaf.organization.model.LeafOrganization;
 import fr.iolabs.leaf.payment.PaymentModule;
 import fr.iolabs.leaf.payment.models.PaymentMethod;
+import fr.iolabs.leaf.payment.models.PaymentMethodCheckout;
 import fr.iolabs.leaf.payment.plan.config.LeafPaymentConfig;
 
 @Service
@@ -119,7 +120,7 @@ public class LeafCustomerService {
 	}
 
 
-	public Map<String, String> checkoutPaymentMethod(PaymentModule paymentModule, String iModularId, String innerType)
+	public PaymentMethodCheckout checkoutPaymentMethod(PaymentModule paymentModule, String iModularId, String innerType)
 			throws StripeException {
 		// Verify customer
 		Customer.retrieve(paymentModule.getStripeCustomerId());
@@ -147,10 +148,7 @@ public class LeafCustomerService {
 		params.put("customer", paymentModule.getStripeCustomerId());
 
 		Session session = Session.create(params);
-
-		Map<String, String> checkoutData = new HashMap<>();
-		checkoutData.put("checkout_url", session.getUrl());
-		return checkoutData;
+		return new PaymentMethodCheckout(session.getUrl());
 	}
 
 

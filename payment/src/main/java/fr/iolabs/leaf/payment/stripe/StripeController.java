@@ -2,6 +2,8 @@ package fr.iolabs.leaf.payment.stripe;
 
 import javax.annotation.security.PermitAll;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.google.gson.JsonSyntaxException;
+
+import fr.iolabs.leaf.common.errors.BadRequestException;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Event;
@@ -21,6 +25,8 @@ import com.stripe.net.Webhook;
 @RestController
 @RequestMapping("/api/payment/stripe")
 public class StripeController {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(StripeController.class);
 
     @Value("${leaf.payment.stripe.api.key}")
     private String privateKey;
@@ -82,13 +88,11 @@ public class StripeController {
         try {
             event = Webhook.constructEvent(eventReceived, sigHeader, this.endpointSecret);
         } catch (JsonSyntaxException e) {
-            e.printStackTrace();
-            // Invalid payload
-            return ResponseEntity.badRequest().build();
+            LOGGER.warn("Stripe webhook payload rejected", e);
+            throw new BadRequestException("Invalid payload");
         } catch (SignatureVerificationException e) {
-            e.printStackTrace();
-            // Invalid signature
-            return ResponseEntity.badRequest().build();
+            LOGGER.warn("Stripe webhook signature rejected", e);
+            throw new BadRequestException("Invalid signature");
         }
 
         switch (event.getType()) {

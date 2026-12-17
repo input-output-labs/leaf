@@ -196,7 +196,7 @@ public class LeafAccountActionController {
 		if (!exists) {
 			throw new NotFoundException("No account is associated with this email");
 		}
-		return ResponseEntity.ok().build();
+		return ResponseEntity.noContent().build();
 	}
 
 	@CrossOrigin

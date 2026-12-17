@@ -63,12 +63,13 @@ class RestExceptionHandlerTest {
 	}
 
 	@Test
-	void declaredInternalErrorStillExposesItsMessage() throws Exception {
+	void declaredInternalErrorHidesItsMessage() throws Exception {
 		mockMvc.perform(get("/api/probe/internal"))
 				.andExpect(status().isInternalServerError())
-				.andExpect(jsonPath("$.detail").value("Internal Server Error - Cannot create plan subscription"))
+				.andExpect(jsonPath("$.detail").value("Internal Server Error"))
 				.andExpect(jsonPath("$.code").value(ProblemCodes.INTERNAL_ERROR))
-				.andExpect(jsonPath("$.title").value("Internal Server Error"));
+				.andExpect(jsonPath("$.title").value("Internal Server Error"))
+				.andExpect(content().string(not(containsString("Cannot create plan subscription"))));
 	}
 
 	@Test

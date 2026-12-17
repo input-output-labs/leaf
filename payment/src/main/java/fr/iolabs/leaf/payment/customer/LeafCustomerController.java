@@ -1,7 +1,5 @@
 package fr.iolabs.leaf.payment.customer;
 
-import java.util.Map;
-
 import javax.annotation.Resource;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +13,7 @@ import com.stripe.exception.StripeException;
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.payment.PaymentModule;
+import fr.iolabs.leaf.payment.models.PaymentMethodCheckout;
 
 @RestController
 @RequestMapping("/api/payment/customer")
@@ -28,7 +27,7 @@ public class LeafCustomerController {
 	@CrossOrigin
 	@Scope("payment:write")
 	@PostMapping("/paymentmethod")
-	public Map<String, String> checkoutPaymentMethod() throws StripeException {
+	public PaymentMethodCheckout checkoutPaymentMethod() throws StripeException {
 		PaymentModule paymentModule = this.customerService.getMyPaymentModule(true);
 		return this.customerService.checkoutPaymentMethod(paymentModule, this.coreContext.getAccount().getId(), "USER");
 	}

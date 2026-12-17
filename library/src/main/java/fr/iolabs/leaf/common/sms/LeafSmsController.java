@@ -44,7 +44,7 @@ public class LeafSmsController {
             throw new fr.iolabs.leaf.common.errors.ValidationException(errors);
         }
         if (!smsTemplateRepository.existsById(id)) {
-            throw new BadRequestException("template with id " + id + " is not found");
+            throw new NotFoundException("template with ID " + id + " is not found");
         }
 
         return ResponseEntity.ok(this.smsTemplateService.renderSmsMessage(id, smsRequest.getLanguage().toLowerCase(), smsRequest.getPayload()));
@@ -74,7 +74,7 @@ public class LeafSmsController {
     @CrossOrigin
     @Scope("admin:messaging:write")
     @PostMapping("/templates")
-    public ResponseEntity<String> generateSMSTemplate(@RequestBody LeafSmsTemplate smsTemplate) {
+    public ResponseEntity<LeafSmsTemplate> generateSMSTemplate(@RequestBody LeafSmsTemplate smsTemplate) {
         if (smsTemplate == null) {
             throw new BadRequestException("Request missing required data");
         }
@@ -96,6 +96,6 @@ public class LeafSmsController {
         if (savedTemplate.getId() == null) {
             throw new InternalServerErrorException("Failed to save SMS template");
         }
-        return ResourceResponses.created(savedTemplate.getId(), savedTemplate.getId());
+        return ResourceResponses.created(savedTemplate.getId(), savedTemplate);
     }
 }

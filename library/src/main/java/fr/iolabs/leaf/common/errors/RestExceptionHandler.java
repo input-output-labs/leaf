@@ -26,7 +26,12 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@ExceptionHandler(WebException.class)
 	protected ResponseEntity<Object> handleWebException(WebException exception, WebRequest request) {
-		return respond(ProblemDetail.fromWebException(exception, instanceOf(request)));
+		String instance = instanceOf(request);
+		if (exception instanceof InternalServerErrorException) {
+			LOGGER.error("Internal server error on {}: {}", instance,
+					((InternalServerErrorException) exception).getTechnicalMessage());
+		}
+		return respond(ProblemDetail.fromWebException(exception, instance));
 	}
 
 	@ExceptionHandler(Exception.class)

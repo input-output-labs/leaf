@@ -2,7 +2,6 @@ package fr.iolabs.leaf.payment.plan;
 
 import java.time.ZonedDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import javax.annotation.Resource;
@@ -29,6 +28,7 @@ import fr.iolabs.leaf.organization.model.OrganizationMembership;
 import fr.iolabs.leaf.payment.PaymentModule;
 import fr.iolabs.leaf.payment.customer.LeafCustomerService;
 import fr.iolabs.leaf.payment.models.LeafInvoice;
+import fr.iolabs.leaf.payment.models.PaymentMethodCheckout;
 import fr.iolabs.leaf.payment.plan.config.LeafPaymentConfig;
 import fr.iolabs.leaf.payment.plan.config.PlanAttachment;
 import fr.iolabs.leaf.payment.plan.models.LeafPaymentPlan;
@@ -319,7 +319,7 @@ public class PlanService {
 		return paymentPlanInfo;
 	}
 
-	public Map<String, String> checkoutPaymentMethod() {
+	public PaymentMethodCheckout checkoutPaymentMethod() {
 		ILeafModular iModular = this.getPlanAttachement();
 
 		PaymentModule paymentModule = this.getPaymentModule();
