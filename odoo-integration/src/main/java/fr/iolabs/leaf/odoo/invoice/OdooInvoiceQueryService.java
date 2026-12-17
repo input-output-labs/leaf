@@ -1,5 +1,8 @@
 package fr.iolabs.leaf.odoo.invoice;
 
+import fr.iolabs.leaf.common.errors.WebException;
+import fr.iolabs.leaf.common.errors.BadRequestException;
+import fr.iolabs.leaf.common.errors.ConflictException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.odoo.OdooCredentials;
 import fr.iolabs.leaf.odoo.OdooCredentialsResolver;
@@ -52,7 +55,7 @@ public class OdooInvoiceQueryService {
 	public OdooInvoice getCustomerInvoice(OdooCredentials credentials, String reference) {
 		String value = reference == null ? "" : reference.trim();
 		if (!StringUtils.hasText(value)) {
-			throw new IllegalArgumentException("Invoice reference is required");
+			throw new BadRequestException("Invoice reference is required");
 		}
 		if (value.matches("\\d+")) {
 			try {
@@ -66,7 +69,7 @@ public class OdooInvoiceQueryService {
 
 	public OdooInvoice getInvoiceById(OdooCredentials credentials, int invoiceId) {
 		if (invoiceId <= 0) {
-			throw new IllegalArgumentException("invoiceId must be a valid Odoo account.move id");
+			throw new BadRequestException("invoiceId must be a valid Odoo account.move id");
 		}
 
 		try {
@@ -87,7 +90,7 @@ public class OdooInvoiceQueryService {
 			Map<String, Object> row = rows.get(0);
 			String moveType = OdooValueMapper.asString(row.get("move_type"));
 			if (StringUtils.hasText(moveType) && !"out_invoice".equals(moveType) && !"out_refund".equals(moveType)) {
-				throw new OdooIntegrationException("Odoo document " + invoiceId + " is not a customer invoice");
+				throw new ConflictException("Odoo document " + invoiceId + " is not a customer invoice");
 			}
 
 			OdooInvoice invoice = this.mapInvoice(credentials, row, null, true);
@@ -111,6 +114,9 @@ public class OdooInvoiceQueryService {
 			LOGGER.error("Failed to fetch Odoo invoice {}", invoiceId, exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to fetch Odoo invoice {}", invoiceId, exception);
 			throw new OdooIntegrationException("Failed to fetch Odoo invoice: " + exception.getMessage(), exception);
 		}
@@ -173,6 +179,9 @@ public class OdooInvoiceQueryService {
 			LOGGER.error("Failed to list Odoo invoices paid between {} and {}", fromInclusive, toInclusive, exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to list Odoo invoices paid between {} and {}", fromInclusive, toInclusive, exception);
 			throw new OdooIntegrationException(
 				"Failed to list Odoo invoices paid: " + exception.getMessage(),
@@ -251,6 +260,9 @@ public class OdooInvoiceQueryService {
 			);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error(
 				"Failed to list Odoo paid invoice lines between {} and {}",
 				fromInclusive,
@@ -324,6 +336,9 @@ public class OdooInvoiceQueryService {
 			);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error(
 				"Failed to list Odoo invoices unpaid during period {} to {}",
 				fromInclusive,
@@ -368,15 +383,19 @@ public class OdooInvoiceQueryService {
 		} catch (OdooIntegrationException exception) {
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			throw new OdooIntegrationException("Failed to find Odoo invoice " + name + ": " + exception.getMessage(), exception);
 		}
 	}
 
 	private void validatePeriod(ZonedDateTime fromInclusive, ZonedDateTime toInclusive) {
-		Objects.requireNonNull(fromInclusive, "fromInclusive is required");
-		Objects.requireNonNull(toInclusive, "toInclusive is required");
+		if (fromInclusive == null || toInclusive == null) {
+			throw new BadRequestException("fromInclusive and toInclusive are required");
+		}
 		if (fromInclusive.isAfter(toInclusive)) {
-			throw new IllegalArgumentException("fromInclusive must be before or equal to toInclusive");
+			throw new BadRequestException("fromInclusive must be before or equal to toInclusive");
 		}
 	}
 

@@ -1,5 +1,7 @@
 package fr.iolabs.leaf.odoo.sales;
 
+import fr.iolabs.leaf.common.errors.WebException;
+import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.odoo.OdooCredentials;
 import fr.iolabs.leaf.odoo.OdooCredentialsResolver;
 import fr.iolabs.leaf.odoo.OdooIntegrationException;
@@ -44,7 +46,9 @@ public class OdooSaleService {
 	}
 
 	public List<OdooSale> search(OdooCredentials credentials, SaleSearchCriteria criteria) {
-		Objects.requireNonNull(criteria, "criteria is required");
+		if (criteria == null) {
+			throw new BadRequestException("criteria is required");
+		}
 		this.validateCreatedPeriod(criteria.getCreatedAfter(), criteria.getCreatedBefore());
 
 		try {
@@ -69,6 +73,9 @@ public class OdooSaleService {
 			LOGGER.error("Failed to search Odoo sales", exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to search Odoo sales", exception);
 			throw new OdooIntegrationException("Failed to search Odoo sales: " + exception.getMessage(), exception);
 		}
@@ -102,6 +109,9 @@ public class OdooSaleService {
 			LOGGER.error("Failed to get Odoo sale {}", saleId, exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to get Odoo sale {}", saleId, exception);
 			throw new OdooIntegrationException("Failed to get Odoo sale: " + exception.getMessage(), exception);
 		}
@@ -109,7 +119,7 @@ public class OdooSaleService {
 
 	private void validateCreatedPeriod(ZonedDateTime createdAfter, ZonedDateTime createdBefore) {
 		if (createdAfter != null && createdBefore != null && createdAfter.isAfter(createdBefore)) {
-			throw new IllegalArgumentException("createdAfter must be before or equal to createdBefore");
+			throw new BadRequestException("createdAfter must be before or equal to createdBefore");
 		}
 	}
 

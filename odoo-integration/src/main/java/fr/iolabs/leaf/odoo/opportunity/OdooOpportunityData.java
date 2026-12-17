@@ -1,6 +1,7 @@
 package fr.iolabs.leaf.odoo.opportunity;
 
-import fr.iolabs.leaf.odoo.OdooIntegrationException;
+import fr.iolabs.leaf.common.errors.ProblemFieldError;
+import fr.iolabs.leaf.common.errors.ValidationException;
 import org.springframework.util.StringUtils;
 
 public class OdooOpportunityData {
@@ -116,7 +117,8 @@ public class OdooOpportunityData {
 
 	public void validate() {
 		if (!StringUtils.hasText(name)) {
-			throw new OdooIntegrationException("Opportunity name is required");
+			throw new ValidationException(java.util.List.of(
+					new ProblemFieldError("name", "REQUIRED", "Opportunity name is required")));
 		}
 	}
 }

@@ -1,6 +1,11 @@
 package fr.iolabs.leaf.odoo.quote;
 
+import fr.iolabs.leaf.common.errors.WebException;
+import fr.iolabs.leaf.common.errors.BadRequestException;
+import fr.iolabs.leaf.common.errors.ConflictException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
+import fr.iolabs.leaf.common.errors.ProblemFieldError;
+import fr.iolabs.leaf.common.errors.ValidationException;
 import fr.iolabs.leaf.odoo.OdooCredentials;
 import fr.iolabs.leaf.odoo.OdooCredentialsResolver;
 import fr.iolabs.leaf.odoo.OdooIntegrationException;
@@ -77,10 +82,11 @@ public class OdooQuoteService {
 		ZonedDateTime fromInclusive,
 		ZonedDateTime toInclusive
 	) {
-		Objects.requireNonNull(fromInclusive, "fromInclusive is required");
-		Objects.requireNonNull(toInclusive, "toInclusive is required");
+		if (fromInclusive == null || toInclusive == null) {
+			throw new BadRequestException("fromInclusive and toInclusive are required");
+		}
 		if (fromInclusive.isAfter(toInclusive)) {
-			throw new IllegalArgumentException("fromInclusive must be before or equal to toInclusive");
+			throw new BadRequestException("fromInclusive must be before or equal to toInclusive");
 		}
 
 		try {
@@ -110,6 +116,9 @@ public class OdooQuoteService {
 			);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error(
 				"Failed to list Odoo quotes signed between {} and {}",
 				fromInclusive,
@@ -295,7 +304,7 @@ public class OdooQuoteService {
 
 	public OdooInvoice createInvoiceFromQuote(OdooCredentials credentials, int quoteId) {
 		if (quoteId <= 0) {
-			throw new IllegalArgumentException("quoteId must be a valid Odoo sale.order id");
+			throw new BadRequestException("quoteId must be a valid Odoo sale.order id");
 		}
 
 		try {
@@ -303,7 +312,7 @@ public class OdooQuoteService {
 			Map<String, Object> order = this.readSaleOrderForInvoicing(credentials, uid, quoteId);
 			String state = OdooValueMapper.asString(order.get("state"));
 			if ("cancel".equals(state)) {
-				throw new OdooIntegrationException("The Odoo quote is cancelled and cannot be invoiced");
+				throw new ConflictException("The Odoo quote is cancelled and cannot be invoiced");
 			}
 
 			List<Integer> existingInvoiceIds = OdooValueMapper.asIntegerList(order.get("invoice_ids"));
@@ -334,6 +343,9 @@ public class OdooQuoteService {
 			LOGGER.error("Failed to create an Odoo invoice from quote {}", quoteId, exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to create an Odoo invoice from quote {}", quoteId, exception);
 			throw new OdooIntegrationException(
 				"Failed to create an Odoo invoice from quote: " + exception.getMessage(),
@@ -411,7 +423,7 @@ public class OdooQuoteService {
 	public OdooQuote getQuoteByReference(OdooCredentials credentials, String reference) {
 		String value = reference == null ? "" : reference.trim();
 		if (!StringUtils.hasText(value)) {
-			throw new IllegalArgumentException("Quote reference is required");
+			throw new BadRequestException("Quote reference is required");
 		}
 		if (value.matches("\\d+")) {
 			try {
@@ -425,7 +437,7 @@ public class OdooQuoteService {
 
 	public OdooQuote getQuoteById(OdooCredentials credentials, int quoteId) {
 		if (quoteId <= 0) {
-			throw new IllegalArgumentException("quoteId must be a valid Odoo sale.order id");
+			throw new BadRequestException("quoteId must be a valid Odoo sale.order id");
 		}
 
 		try {
@@ -444,6 +456,9 @@ public class OdooQuoteService {
 			LOGGER.error("Failed to fetch Odoo quote {}", quoteId, exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to fetch Odoo quote {}", quoteId, exception);
 			throw new OdooIntegrationException("Failed to fetch Odoo quote: " + exception.getMessage(), exception);
 		}
@@ -468,6 +483,9 @@ public class OdooQuoteService {
 		} catch (OdooIntegrationException exception) {
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			throw new OdooIntegrationException("Failed to find Odoo quote " + name + ": " + exception.getMessage(), exception);
 		}
 	}
@@ -518,6 +536,9 @@ public class OdooQuoteService {
 			LOGGER.error("Failed to create Odoo quote", exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to create Odoo quote", exception);
 			throw new OdooIntegrationException("Failed to create Odoo quote: " + exception.getMessage(), exception);
 		}
@@ -525,21 +546,30 @@ public class OdooQuoteService {
 
 	private void validateCreateRequest(OdooCreateQuoteRequest request) {
 		if (request == null) {
-			throw new IllegalArgumentException("Quote creation payload is required");
+			throw new BadRequestException("Quote creation payload is required");
 		}
+		List<ProblemFieldError> errors = new ArrayList<>();
 		if (request.getPartnerId() == null || request.getPartnerId() <= 0) {
-			throw new IllegalArgumentException("partnerId must be a valid Odoo partner id");
+			errors.add(new ProblemFieldError("partnerId", "INVALID_VALUE", "partnerId must be a valid Odoo partner id"));
 		}
 		if (request.getLines() == null || request.getLines().isEmpty()) {
-			throw new IllegalArgumentException("At least one quote line is required");
+			errors.add(new ProblemFieldError("lines", "REQUIRED", "At least one quote line is required"));
+		} else {
+			for (int i = 0; i < request.getLines().size(); i++) {
+				OdooCreateQuoteLineRequest line = request.getLines().get(i);
+				String prefix = "lines[" + i + "]";
+				if (line == null || line.getProductId() == null || line.getProductId() <= 0) {
+					errors.add(new ProblemFieldError(prefix + ".productId", "INVALID_VALUE",
+							"Each quote line must have a valid productId"));
+				}
+				if (line != null && (line.getQuantity() == null || line.getQuantity() <= 0)) {
+					errors.add(new ProblemFieldError(prefix + ".quantity", "INVALID_VALUE",
+							"Each quote line must have a quantity > 0"));
+				}
+			}
 		}
-		for (OdooCreateQuoteLineRequest line : request.getLines()) {
-			if (line == null || line.getProductId() == null || line.getProductId() <= 0) {
-				throw new IllegalArgumentException("Each quote line must have a valid productId");
-			}
-			if (line.getQuantity() == null || line.getQuantity() <= 0) {
-				throw new IllegalArgumentException("Each quote line must have a quantity > 0");
-			}
+		if (!errors.isEmpty()) {
+			throw new ValidationException(errors);
 		}
 	}
 

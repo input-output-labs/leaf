@@ -1,5 +1,6 @@
 package fr.iolabs.leaf.odoo.product;
 
+import fr.iolabs.leaf.common.errors.ConflictException;
 import fr.iolabs.leaf.odoo.OdooCredentials;
 import fr.iolabs.leaf.odoo.OdooCredentialsResolver;
 import fr.iolabs.leaf.odoo.OdooIntegrationException;
@@ -59,7 +60,7 @@ public class OdooStockQueryService {
 		Set<String> availableFields =
 			OdooValueMapper.toFieldNames(this.odooRpcClient.fieldsGet(credentials, uid, PRODUCT_MODEL));
 		if (!availableFields.contains("qty_available")) {
-			throw new OdooIntegrationException("Odoo stock quantities are not available for this user");
+			throw new ConflictException("Odoo stock quantities are not available for this user");
 		}
 
 		List<String> fields = new ArrayList<>(List.of("id", "qty_available"));

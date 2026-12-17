@@ -83,6 +83,28 @@ class RestExceptionHandlerTest {
 	}
 
 	@Test
+	void validationReturns422WithFieldErrors() throws Exception {
+		mockMvc.perform(get("/api/probe/validation"))
+				.andExpect(status().isUnprocessableEntity())
+				.andExpect(content().contentTypeCompatibleWith(RestExceptionHandler.PROBLEM_JSON))
+				.andExpect(jsonPath("$.code").value(ProblemCodes.VALIDATION_ERROR))
+				.andExpect(jsonPath("$.message").value("Validation failed"))
+				.andExpect(jsonPath("$.errors[0].field").value("partnerId"))
+				.andExpect(jsonPath("$.errors[0].code").value("INVALID_VALUE"))
+				.andExpect(jsonPath("$.errors[1].field").value("lines"))
+				.andExpect(jsonPath("$.errors[1].code").value("REQUIRED"));
+	}
+
+	@Test
+	void conflictReturns409() throws Exception {
+		mockMvc.perform(get("/api/probe/conflict"))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code").value(ProblemCodes.INVALID_STATE_TRANSITION))
+				.andExpect(jsonPath("$.title").value("Invalid resource state"))
+				.andExpect(jsonPath("$.message").value("Invalid resource state - The Odoo quote is cancelled and cannot be invoiced"));
+	}
+
+	@Test
 	void methodNotAllowedKeeps405() throws Exception {
 		mockMvc.perform(get("/api/probe/post-only"))
 				.andExpect(status().isMethodNotAllowed())
@@ -119,6 +141,18 @@ class RestExceptionHandlerTest {
 		@GetMapping("/api/probe/unexpected")
 		public void unexpected() {
 			throw new IllegalStateException("db.account.find secret");
+		}
+
+		@GetMapping("/api/probe/validation")
+		public void validation() {
+			throw new ValidationException(java.util.List.of(
+					new ProblemFieldError("partnerId", "INVALID_VALUE", "partnerId must be a valid Odoo partner id"),
+					new ProblemFieldError("lines", "REQUIRED", "At least one quote line is required")));
+		}
+
+		@GetMapping("/api/probe/conflict")
+		public void conflict() {
+			throw new ConflictException("The Odoo quote is cancelled and cannot be invoiced");
 		}
 
 		@PostMapping("/api/probe/post-only")

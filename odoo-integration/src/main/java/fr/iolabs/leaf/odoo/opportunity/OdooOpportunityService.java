@@ -1,5 +1,8 @@
 package fr.iolabs.leaf.odoo.opportunity;
 
+import fr.iolabs.leaf.common.errors.WebException;
+import fr.iolabs.leaf.common.errors.BadRequestException;
+import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.odoo.OdooCredentials;
 import fr.iolabs.leaf.odoo.OdooCredentialsResolver;
 import fr.iolabs.leaf.odoo.OdooIntegrationException;
@@ -54,10 +57,11 @@ public class OdooOpportunityService {
 		ZonedDateTime fromInclusive,
 		ZonedDateTime toInclusive
 	) {
-		Objects.requireNonNull(fromInclusive, "fromInclusive is required");
-		Objects.requireNonNull(toInclusive, "toInclusive is required");
+		if (fromInclusive == null || toInclusive == null) {
+			throw new BadRequestException("fromInclusive and toInclusive are required");
+		}
 		if (fromInclusive.isAfter(toInclusive)) {
-			throw new IllegalArgumentException("fromInclusive must be before or equal to toInclusive");
+			throw new BadRequestException("fromInclusive must be before or equal to toInclusive");
 		}
 
 		try {
@@ -81,6 +85,9 @@ public class OdooOpportunityService {
 			);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error(
 				"Failed to count Odoo opportunities created between {} and {}",
 				fromInclusive,
@@ -114,6 +121,9 @@ public class OdooOpportunityService {
 			LOGGER.error("Failed to list Odoo opportunities", exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to list Odoo opportunities", exception);
 			throw new OdooIntegrationException(
 				"Failed to list Odoo opportunities: " + exception.getMessage(),
@@ -124,7 +134,7 @@ public class OdooOpportunityService {
 
 	public List<OdooOpportunity> listOpportunitiesPage(OdooCredentials credentials, Integer limit, int offset) {
 		if (offset < 0) {
-			throw new IllegalArgumentException("offset must be >= 0");
+			throw new BadRequestException("offset must be >= 0");
 		}
 		int safeOffset = Math.min(offset, MAX_TOTAL_RECORDS);
 		int pageLimit = this.sanitizePageLimit(limit);
@@ -148,6 +158,9 @@ public class OdooOpportunityService {
 			LOGGER.error("Failed to list Odoo opportunities page (offset={})", offset, exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to list Odoo opportunities page (offset={})", offset, exception);
 			throw new OdooIntegrationException(
 				"Failed to list Odoo opportunities: " + exception.getMessage(),
@@ -181,6 +194,9 @@ public class OdooOpportunityService {
 			LOGGER.error("Failed to fetch Odoo opportunity {}", opportunityId, exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to fetch Odoo opportunity {}", opportunityId, exception);
 			throw new OdooIntegrationException(
 				"Failed to fetch Odoo opportunity: " + exception.getMessage(),
@@ -197,7 +213,7 @@ public class OdooOpportunityService {
 	 */
 	public Integer updateOpportunityStage(OdooCredentials credentials, int opportunityId, String stageName) {
 		if (!StringUtils.hasText(stageName)) {
-			throw new IllegalArgumentException("stageName is required");
+			throw new BadRequestException("stageName is required");
 		}
 		String targetName = stageName.trim();
 		try {
@@ -211,7 +227,7 @@ public class OdooOpportunityService {
 			List<Map<String, Object>> leads =
 				this.odooRpcClient.read(credentials, uid, CRM_LEAD_MODEL, List.of(opportunityId), readFields);
 			if (leads.isEmpty()) {
-				throw new OdooIntegrationException("Odoo opportunity " + opportunityId + " was not found");
+				throw new NotFoundException("Odoo opportunity " + opportunityId + " was not found");
 			}
 			Map<String, Object> lead = leads.get(0);
 			String currentStageName = OdooValueMapper.asMany2OneDisplayName(lead.get("stage_id"));
@@ -239,7 +255,7 @@ public class OdooOpportunityService {
 					);
 			Integer targetStageId = this.pickStageId(stages, teamId);
 			if (targetStageId == null) {
-				throw new OdooIntegrationException("Odoo CRM stage not found: " + targetName);
+				throw new NotFoundException("Odoo CRM stage not found: " + targetName);
 			}
 			if (targetStageId.equals(currentStageId)) {
 				return currentStageId;
@@ -263,6 +279,9 @@ public class OdooOpportunityService {
 			LOGGER.error("Failed to move Odoo opportunity {} to stage {}", opportunityId, targetName, exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to move Odoo opportunity {} to stage {}", opportunityId, targetName, exception);
 			throw new OdooIntegrationException(
 				"Failed to move Odoo opportunity: " + exception.getMessage(),
@@ -303,6 +322,8 @@ public class OdooOpportunityService {
 				credentials.getDb()
 			);
 			return OdooOpportunityCreateResult.success(opportunityId);
+		} catch (WebException exception) {
+			throw exception;
 		} catch (OdooIntegrationException exception) {
 			LOGGER.warn("Odoo opportunity creation failed: {}", exception.getMessage());
 			return OdooOpportunityCreateResult.failure(exception.getMessage());

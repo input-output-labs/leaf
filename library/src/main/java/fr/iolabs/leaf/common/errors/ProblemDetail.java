@@ -23,7 +23,11 @@ public class ProblemDetail {
 
 	public static ProblemDetail fromWebException(WebException exception, String instance) {
 		String detail = exception.getName();
-		return build(exception.getCode(), titleOf(detail), detail, instance);
+		ProblemDetail problem = build(exception.getCode(), titleOf(detail), detail, instance);
+		if (exception instanceof ValidationException) {
+			problem.setErrors(((ValidationException) exception).getErrors());
+		}
+		return problem;
 	}
 
 	public static ProblemDetail forHttpStatus(HttpStatus status, String instance) {

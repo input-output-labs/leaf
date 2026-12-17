@@ -1,5 +1,6 @@
 package fr.iolabs.leaf.odoo;
 
+import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.common.ILeafModular;
 import fr.iolabs.leaf.common.LeafModuleService;
@@ -68,7 +69,7 @@ public class OdooCredentialsResolver {
 	public OdooCredentials resolveFromCurrentOrganization() {
 		LeafOrganization organization = this.coreContext.getOrganization();
 		if (organization == null) {
-			throw new OdooIntegrationException("No organization selected");
+			throw new BadRequestException("No organization selected");
 		}
 		return this.resolveFromOrganization(organization);
 	}

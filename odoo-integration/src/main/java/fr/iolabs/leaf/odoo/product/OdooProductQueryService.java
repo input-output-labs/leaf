@@ -1,5 +1,6 @@
 package fr.iolabs.leaf.odoo.product;
 
+import fr.iolabs.leaf.common.errors.WebException;
 import fr.iolabs.leaf.odoo.OdooCredentials;
 import fr.iolabs.leaf.odoo.OdooCredentialsResolver;
 import fr.iolabs.leaf.odoo.OdooIntegrationException;
@@ -56,6 +57,9 @@ public class OdooProductQueryService {
 			LOGGER.error("Failed to list Odoo products", exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to list Odoo products", exception);
 			throw new OdooIntegrationException("Failed to list Odoo products: " + exception.getMessage(), exception);
 		}
@@ -92,6 +96,9 @@ public class OdooProductQueryService {
 			LOGGER.error("Failed to fetch Odoo products by ids", exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to fetch Odoo products by ids", exception);
 			throw new OdooIntegrationException("Failed to fetch Odoo products: " + exception.getMessage(), exception);
 		}

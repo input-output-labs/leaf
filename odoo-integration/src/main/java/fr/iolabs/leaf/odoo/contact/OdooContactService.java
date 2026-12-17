@@ -1,5 +1,9 @@
 package fr.iolabs.leaf.odoo.contact;
 
+import fr.iolabs.leaf.common.errors.WebException;
+import fr.iolabs.leaf.common.errors.BadRequestException;
+import fr.iolabs.leaf.common.errors.ProblemFieldError;
+import fr.iolabs.leaf.common.errors.ValidationException;
 import fr.iolabs.leaf.odoo.OdooCredentials;
 import fr.iolabs.leaf.odoo.OdooCredentialsResolver;
 import fr.iolabs.leaf.odoo.OdooIntegrationException;
@@ -68,6 +72,9 @@ public class OdooContactService {
 			LOGGER.error("Failed to list Odoo contacts", exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to list Odoo contacts", exception);
 			throw new OdooIntegrationException("Failed to list Odoo contacts: " + exception.getMessage(), exception);
 		}
@@ -108,6 +115,9 @@ public class OdooContactService {
 			LOGGER.error("Failed to fetch Odoo contact by id={}", contactId, exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to fetch Odoo contact by id={}", contactId, exception);
 			throw new OdooIntegrationException(
 				"Failed to fetch Odoo contact by id: " + exception.getMessage(),
@@ -118,14 +128,15 @@ public class OdooContactService {
 
 	public OdooContact createContact(OdooCredentials credentials, OdooCreateContactRequest request) {
 		if (request == null) {
-			throw new IllegalArgumentException("Contact payload is required");
+			throw new BadRequestException("Contact payload is required");
 		}
 		String name = this.trimToNull(request.getName());
 		String companyName = this.trimToNull(request.getCompanyName());
 		String email = this.trimToNull(request.getEmail());
 		String phone = this.trimToNull(request.getPhone());
 		if (name == null && companyName == null) {
-			throw new IllegalArgumentException("A name is required to create an Odoo contact");
+			throw new ValidationException(List.of(new ProblemFieldError("name", "REQUIRED",
+					"A name or a company name is required to create an Odoo contact")));
 		}
 
 		boolean companyOnly = name == null;
@@ -160,6 +171,9 @@ public class OdooContactService {
 			LOGGER.error("Failed to create Odoo contact", exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to create Odoo contact", exception);
 			throw new OdooIntegrationException("Failed to create Odoo contact: " + exception.getMessage(), exception);
 		}

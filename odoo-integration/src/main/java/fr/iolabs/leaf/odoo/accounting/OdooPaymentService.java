@@ -1,5 +1,7 @@
 package fr.iolabs.leaf.odoo.accounting;
 
+import fr.iolabs.leaf.common.errors.WebException;
+import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.odoo.OdooCredentials;
 import fr.iolabs.leaf.odoo.OdooCredentialsResolver;
 import fr.iolabs.leaf.odoo.OdooIntegrationException;
@@ -104,6 +106,9 @@ public class OdooPaymentService {
 			);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error(
 				"Failed to resolve Odoo payment dates between {} and {}",
 				fromInclusive,
@@ -173,6 +178,9 @@ public class OdooPaymentService {
 			LOGGER.error("Failed to list Odoo payments reconciled with invoice ids", exception);
 			throw exception;
 		} catch (RuntimeException exception) {
+			if (exception instanceof WebException) {
+				throw exception;
+			}
 			LOGGER.error("Failed to list Odoo payments reconciled with invoice ids", exception);
 			throw new OdooIntegrationException(
 				"Failed to list Odoo payments reconciled with invoices: " + exception.getMessage(),
@@ -208,10 +216,11 @@ public class OdooPaymentService {
 	}
 
 	private void validatePeriod(ZonedDateTime fromInclusive, ZonedDateTime toInclusive) {
-		Objects.requireNonNull(fromInclusive, "fromInclusive is required");
-		Objects.requireNonNull(toInclusive, "toInclusive is required");
+		if (fromInclusive == null || toInclusive == null) {
+			throw new BadRequestException("fromInclusive and toInclusive are required");
+		}
 		if (fromInclusive.isAfter(toInclusive)) {
-			throw new IllegalArgumentException("fromInclusive must be before or equal to toInclusive");
+			throw new BadRequestException("fromInclusive must be before or equal to toInclusive");
 		}
 	}
 
