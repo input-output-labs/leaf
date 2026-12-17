@@ -8,6 +8,7 @@ import fr.iolabs.leaf.organization.model.LeafOrganization;
 import fr.iolabs.leaf.organization.model.OrganizationRole;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -44,10 +45,11 @@ public class LeafOrganizationPoliciesController {
 	@LeafEligibilityCheck({"managePolicies"})
 	@Scope("organization:write")
 	@DeleteMapping("/roles/{roleName}")
-	public LeafOrganization deleteRole(@PathVariable String roleName) {
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void deleteRole(@PathVariable String roleName) {
 		if (roleName == null || roleName.isBlank()) {
 			throw new BadRequestException("Role name must not be empty");
 		}
-		return this.organizationPoliciesService.deleteRole(roleName);
+		this.organizationPoliciesService.deleteRole(roleName);
 	}
 }

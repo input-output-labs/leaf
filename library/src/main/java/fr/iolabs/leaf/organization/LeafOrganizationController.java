@@ -16,6 +16,7 @@ import fr.iolabs.leaf.organization.model.LeafOrganization;
 import fr.iolabs.leaf.organization.policies.LeafOrganizationPoliciesService;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -188,6 +189,7 @@ public class LeafOrganizationController {
 	@AdminOnly
 	@Scope("admin:organization:write")
 	@PostMapping("/all/policies/refresh")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void refreshAllOrganizationsPolicies() {
 		List<LeafOrganization> all = this.organizationRepository.findAll();
 		all.forEach((organization) -> this.organizationPoliciesService.refreshOrganizationPolicies(organization));

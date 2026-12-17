@@ -106,8 +106,9 @@ public class LeafAccountActionController {
 	@CrossOrigin
 	@Scope("account:write")
 	@DeleteMapping("/me/privatetokens/{name}")
-	public LeafAccount revokePrivateToken(@PathVariable String name) {
-		return this.privacyHelper.protectAccount(this.accountService.revokePrivateToken(name));
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void revokePrivateToken(@PathVariable String name) {
+		this.accountService.revokePrivateToken(name);
 	}
 
 	@CrossOrigin

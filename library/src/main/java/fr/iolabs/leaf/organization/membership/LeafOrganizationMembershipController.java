@@ -19,6 +19,7 @@ import fr.iolabs.leaf.organization.model.dto.OrganizationInvitationData;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -35,6 +36,7 @@ public class LeafOrganizationMembershipController {
 	@AdminOnly
 	@Scope("admin:organization:write")
 	@PostMapping("/{organizationId}/members")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void addUsersToOrganization(@PathVariable String organizationId,
 			@RequestBody AddUserToOrganizationAction action) {
 		this.organizationMembershipService.addUsersToOrganization(organizationId, action.getAccountIds());
@@ -57,11 +59,12 @@ public class LeafOrganizationMembershipController {
 	@LeafEligibilityCheck({"manageMembers"})
 	@Scope("organization:write")
 	@DeleteMapping("/selected/members/{accountId}")
-	public LeafOrganization removeUserFromOrganization(@PathVariable String accountId) {
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void removeUserFromOrganization(@PathVariable String accountId) {
 		if (accountId == null || accountId.isBlank()) {
 			throw new BadRequestException("Account id must not be empty");
 		}
-		return this.organizationMembershipService.removeUserFromOrganization(accountId);
+		this.organizationMembershipService.removeUserFromOrganization(accountId);
 	}
 
 	@CrossOrigin
@@ -98,6 +101,7 @@ public class LeafOrganizationMembershipController {
 	@LeafEligibilityCheck({"manageMembers"})
 	@Scope("organization:write")
 	@PostMapping("/selected/invitations/{email}/cancel")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void cancelInvitation(@PathVariable String email) {
 		if (email == null || email.isBlank()) {
 			throw new BadRequestException("Email must not be empty");
@@ -108,6 +112,7 @@ public class LeafOrganizationMembershipController {
 	@CrossOrigin
 	@Scope("organization:write")
 	@PostMapping("/{organizationId}/invitations/{email}/accept")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void acceptInvitation(@PathVariable String organizationId, @PathVariable String email) {
 		if (email == null || email.isBlank()) {
 			throw new BadRequestException("Email must not be empty");
@@ -118,6 +123,7 @@ public class LeafOrganizationMembershipController {
 	@CrossOrigin
 	@Scope("organization:write")
 	@PostMapping("/{organizationId}/invitations/{email}/decline")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void declineInvitation(@PathVariable String organizationId, @PathVariable String email) {
 		if (email == null || email.isBlank()) {
 			throw new BadRequestException("Email must not be empty");
@@ -136,6 +142,7 @@ public class LeafOrganizationMembershipController {
 	@CrossOrigin
 	@Scope("organization:write")
 	@PostMapping("/{organizationId}/candidature-management/candidate")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void candidateToOrganization(@PathVariable String organizationId, @RequestBody String role) {
 		this.organizationMembershipService.candidateToOrganization(organizationId, role);
 	}
@@ -151,6 +158,7 @@ public class LeafOrganizationMembershipController {
 	@MandatoryOrganization
 	@Scope("organization:write")
 	@PostMapping("/selected/candidature-management/candidatures/{email}/accept")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void acceptCandidature(@PathVariable String email) {
 		if (email == null || email.isBlank()) {
 			throw new BadRequestException("Email must not be empty");
@@ -161,6 +169,7 @@ public class LeafOrganizationMembershipController {
 	@CrossOrigin
 	@Scope("organization:write")
 	@PostMapping("/selected/candidature-management/candidatures/{email}/decline")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void declineCandidature(@PathVariable String email) {
 		if (email == null || email.isBlank()) {
 			throw new BadRequestException("Email must not be empty");
