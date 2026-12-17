@@ -4,10 +4,12 @@ import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
+import fr.iolabs.leaf.common.errors.BadRequestException;
+import fr.iolabs.leaf.common.errors.InternalServerErrorException;
+import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.common.sms.model.LeafSmsTemplate;
 import fr.iolabs.leaf.common.sms.model.SmsRequest;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,11 +30,21 @@ public class LeafSmsController {
     @Scope("admin:messaging:write")
     @PostMapping("/templates/{id}/render")
     public ResponseEntity<String> generateSmsFromTemplate(@PathVariable String id, @RequestBody SmsRequest smsRequest) {
-        if (smsRequest == null || id == null || smsRequest.getLanguage() == null || smsRequest.getPayload() == null) {
-            return ResponseEntity.badRequest().body("Request missing required data !");
+        if (smsRequest == null) {
+            throw new BadRequestException("Request missing required data");
+        }
+        java.util.List<fr.iolabs.leaf.common.errors.ProblemFieldError> errors = new java.util.ArrayList<>();
+        if (smsRequest.getLanguage() == null) {
+            errors.add(new fr.iolabs.leaf.common.errors.ProblemFieldError("language", "REQUIRED", "Language is required"));
+        }
+        if (smsRequest.getPayload() == null) {
+            errors.add(new fr.iolabs.leaf.common.errors.ProblemFieldError("payload", "REQUIRED", "Payload is required"));
+        }
+        if (!errors.isEmpty()) {
+            throw new fr.iolabs.leaf.common.errors.ValidationException(errors);
         }
         if (!smsTemplateRepository.existsById(id)) {
-            return ResponseEntity.badRequest().body("template with id " + id + " is not found");
+            throw new BadRequestException("template with id " + id + " is not found");
         }
 
         return ResponseEntity.ok(this.smsTemplateService.renderSmsMessage(id, smsRequest.getLanguage().toLowerCase(), smsRequest.getPayload()));
@@ -53,9 +65,9 @@ public class LeafSmsController {
     @CrossOrigin
     @Scope("admin:messaging:read")
     @GetMapping("/templates/{id}")
-    public ResponseEntity<?> getTemplateById(@PathVariable String id) {
-        Optional<LeafSmsTemplate> optionalTemplate = this.smsTemplateRepository.findById(id);
-        return optionalTemplate.isPresent() ? ResponseEntity.ok(optionalTemplate.get()) : ResponseEntity.status(HttpStatus.NOT_FOUND).body("template with ID " + id + " is not found");
+    public LeafSmsTemplate getTemplateById(@PathVariable String id) {
+        return this.smsTemplateRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("template with ID " + id + " is not found"));
     }
 
     @AdminOnly
@@ -63,17 +75,27 @@ public class LeafSmsController {
     @Scope("admin:messaging:write")
     @PostMapping("/templates")
     public ResponseEntity<String> generateSMSTemplate(@RequestBody LeafSmsTemplate smsTemplate) {
-        if (smsTemplate == null || smsTemplate.getId() == null ||  smsTemplate.getContentPerLanguage() == null || smsTemplate.getContentPerLanguage().isEmpty()) {
-            return ResponseEntity.badRequest().body("Request missing required data !");
+        if (smsTemplate == null) {
+            throw new BadRequestException("Request missing required data");
+        }
+        java.util.List<fr.iolabs.leaf.common.errors.ProblemFieldError> errors = new java.util.ArrayList<>();
+        if (smsTemplate.getId() == null) {
+            errors.add(new fr.iolabs.leaf.common.errors.ProblemFieldError("id", "REQUIRED", "Template id is required"));
+        }
+        if (smsTemplate.getContentPerLanguage() == null || smsTemplate.getContentPerLanguage().isEmpty()) {
+            errors.add(new fr.iolabs.leaf.common.errors.ProblemFieldError("contentPerLanguage", "REQUIRED", "Content per language is required"));
+        }
+        if (!errors.isEmpty()) {
+            throw new fr.iolabs.leaf.common.errors.ValidationException(errors);
         }
         if (this.smsTemplateRepository.existsById(smsTemplate.getId())) {
-            return ResponseEntity.badRequest().body("SMS template " + smsTemplate.getId() + " already exists");
+            throw new fr.iolabs.leaf.common.errors.AlreadyExistsException("SMS template " + smsTemplate.getId() + " already exists");
         }
         smsTemplate.setMetadata(smsTemplate.getMetadata());
         LeafSmsTemplate savedTemplate = this.smsTemplateRepository.save(smsTemplate);
-
-        return savedTemplate.getId() != null
-				? ResourceResponses.created(savedTemplate.getId(), savedTemplate.getId())
-				: ResponseEntity.internalServerError().body("Failed to save SMS template");
+        if (savedTemplate.getId() == null) {
+            throw new InternalServerErrorException("Failed to save SMS template");
+        }
+        return ResourceResponses.created(savedTemplate.getId(), savedTemplate.getId());
     }
 }

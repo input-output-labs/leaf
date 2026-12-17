@@ -104,6 +104,22 @@ class RestExceptionHandlerTest {
 	}
 
 	@Test
+	void alreadyExistsUsesItsOwnCode() throws Exception {
+		mockMvc.perform(get("/api/probe/already-exists"))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code").value(ProblemCodes.RESOURCE_ALREADY_EXISTS))
+				.andExpect(jsonPath("$.title").value("Resource already exists"));
+	}
+
+	@Test
+	void operationNotAllowedUsesItsOwnCode() throws Exception {
+		mockMvc.perform(get("/api/probe/operation-not-allowed"))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.code").value(ProblemCodes.OPERATION_NOT_ALLOWED))
+				.andExpect(jsonPath("$.title").value("Operation not allowed"));
+	}
+
+	@Test
 	void methodNotAllowedKeeps405() throws Exception {
 		mockMvc.perform(get("/api/probe/post-only"))
 				.andExpect(status().isMethodNotAllowed())
@@ -152,6 +168,16 @@ class RestExceptionHandlerTest {
 		@GetMapping("/api/probe/conflict")
 		public void conflict() {
 			throw new ConflictException("The Odoo quote is cancelled and cannot be invoiced");
+		}
+
+		@GetMapping("/api/probe/already-exists")
+		public void alreadyExists() {
+			throw new AlreadyExistsException("SMS template welcome already exists");
+		}
+
+		@GetMapping("/api/probe/operation-not-allowed")
+		public void operationNotAllowed() {
+			throw new OperationNotAllowedException("Cannot remove last admin of the organization");
 		}
 
 		@PostMapping("/api/probe/post-only")

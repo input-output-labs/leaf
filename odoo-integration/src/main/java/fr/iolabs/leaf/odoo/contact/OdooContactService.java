@@ -4,6 +4,7 @@ import fr.iolabs.leaf.common.errors.WebException;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.ProblemFieldError;
 import fr.iolabs.leaf.common.errors.ValidationException;
+import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.odoo.OdooCredentials;
 import fr.iolabs.leaf.odoo.OdooCredentialsResolver;
 import fr.iolabs.leaf.odoo.OdooIntegrationException;
@@ -52,6 +53,10 @@ public class OdooContactService {
 	}
 
 	public List<OdooContact> listContacts(OdooCredentials credentials, Integer limit, int offset, String query) {
+		return this.listContactsPage(credentials, limit, offset, query).getItems();
+	}
+
+	public PaginationResponse<OdooContact> listContactsPage(OdooCredentials credentials, Integer limit, int offset, String query) {
 		int safeLimit = sanitizeLimit(limit);
 		String normalizedQuery = this.normalizeQuery(query);
 		try {
@@ -59,6 +64,7 @@ public class OdooContactService {
 			ContactFieldSelection fieldSelection = this.resolveContactFieldSelection(credentials, uid);
 			List<Object> domain = this.resolveContactDomain(normalizedQuery, fieldSelection);
 			String order = normalizedQuery == null ? "id desc" : "name asc";
+			int total = this.odooRpcClient.searchCount(credentials, uid, PARTNER_MODEL, domain);
 			List<Map<String, Object>> rows =
 				this.odooRpcClient.searchRead(
 						credentials,
@@ -71,8 +77,8 @@ public class OdooContactService {
 						order
 					);
 			List<OdooContact> contacts = mapContacts(rows, fieldSelection.companyFieldName());
-			LOGGER.debug("Listed {} Odoo contacts (query={})", contacts.size(), normalizedQuery != null);
-			return contacts;
+			LOGGER.debug("Listed {} Odoo contacts of {} (query={})", contacts.size(), total, normalizedQuery != null);
+			return PaginationResponse.of(contacts, total, safeLimit, offset);
 		} catch (OdooIntegrationException exception) {
 			LOGGER.error("Failed to list Odoo contacts", exception);
 			throw exception;

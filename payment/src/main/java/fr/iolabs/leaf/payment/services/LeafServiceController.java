@@ -28,8 +28,8 @@ import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.annotations.MandatoryOrganization;
-import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
+import fr.iolabs.leaf.common.errors.OperationNotAllowedException;
 import fr.iolabs.leaf.organization.LeafOrganizationRepository;
 import fr.iolabs.leaf.organization.LeafOrganizationService;
 import fr.iolabs.leaf.organization.model.LeafOrganization;
@@ -123,7 +123,7 @@ public class LeafServiceController {
     	
     	LeafOrganization organization = optOrganization.get();
     	if (!this.leafOrganizationService.isMemberOfOrganization(organization)) {
-    		throw new BadRequestException("Not allowed to perform this operation");
+    		throw new OperationNotAllowedException("Not allowed to perform this operation");
     	}
     	
         return ListWindow.apply(

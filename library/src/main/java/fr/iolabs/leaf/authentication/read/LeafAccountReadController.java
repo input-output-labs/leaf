@@ -77,8 +77,13 @@ public class LeafAccountReadController {
 			@RequestParam(required = false) Integer offset) {
 		int resolvedLimit = ListWindow.resolveLimit(limit);
 		int resolvedOffset = ListWindow.resolveOffset(offset);
+		long total = this.accountRepository.countByUsernameLike(input);
 		List<LeafAccount> accounts = this.privacyHelper.protectAccounts(this.accountRepository
 				.findByUsernameLike(input, PageRequest.of(0, resolvedOffset + resolvedLimit)));
-		return ListWindow.apply(accounts, resolvedLimit, resolvedOffset);
+		if (resolvedOffset >= accounts.size()) {
+			return PaginationResponse.of(List.of(), total, resolvedLimit, resolvedOffset);
+		}
+		int end = Math.min(accounts.size(), resolvedOffset + resolvedLimit);
+		return PaginationResponse.of(accounts.subList(resolvedOffset, end), total, resolvedLimit, resolvedOffset);
 	}
 }

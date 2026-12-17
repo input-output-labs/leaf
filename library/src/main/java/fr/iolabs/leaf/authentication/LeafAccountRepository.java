@@ -38,5 +38,8 @@ public interface LeafAccountRepository extends MongoRepository<LeafAccount, Stri
 	@Query(value = "{'profile.username': {'$regex': ?0, '$options': 'i'}}")
 	public List<LeafAccount> findByUsernameLike(String input, PageRequest pageRequest);
 
+	@Query(value = "{'profile.username': {'$regex': ?0, '$options': 'i'}}", count = true)
+	public long countByUsernameLike(String input);
+
 	public Iterable<LeafAccount> findAllById(Iterable<String> ids);
 }

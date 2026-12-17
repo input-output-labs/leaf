@@ -5,10 +5,13 @@ import fr.iolabs.leaf.authentication.LeafAccountRepository;
 import fr.iolabs.leaf.authentication.model.LeafAccount;
 import fr.iolabs.leaf.authentication.model.profile.LeafAccountProfile;
 import fr.iolabs.leaf.common.emailing.LeafSendgridEmailService;
+import fr.iolabs.leaf.common.errors.AlreadyExistsException;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.ForbiddenException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
+import fr.iolabs.leaf.common.errors.OperationNotAllowedException;
 import fr.iolabs.leaf.common.errors.UnauthorizedException;
+import fr.iolabs.leaf.common.errors.ValidationException;
 import fr.iolabs.leaf.notifications.LeafNotification;
 import fr.iolabs.leaf.notifications.LeafNotificationService;
 import fr.iolabs.leaf.organization.LeafOrganizationAuthorizationsService;
@@ -168,7 +171,7 @@ public class LeafOrganizationMembershipService {
 				}
 			}
 			if (adminCount == 0) {
-				throw new BadRequestException("Cannot remove last " + creatorRole + " of the organization");
+				throw new OperationNotAllowedException("Cannot remove last " + creatorRole + " of the organization");
 			}
 		}
 
@@ -220,7 +223,7 @@ public class LeafOrganizationMembershipService {
 	@Transactional
 	public LeafOrganization inviteUserToOrganization(LeafOrganization organization, String email) {
 		if (email == null || email.isBlank()) {
-			throw new BadRequestException("Email must not be blank");
+			throw ValidationException.field("email", "REQUIRED", "Email must not be blank");
 		}
 		if (organization == null) {
 			throw new NotFoundException("Organization must not be null");
@@ -236,7 +239,7 @@ public class LeafOrganizationMembershipService {
 		}
 
 		if (existingInvitation != null && existingInvitation.getStatus() == OrganizationInvitationStatus.INVITED) {
-			throw new BadRequestException("This user has already been invited to the organization");
+			throw new AlreadyExistsException("This user has already been invited to the organization");
 		}
 
 		OrganizationInvitation invitation = existingInvitation != null ? existingInvitation
@@ -257,7 +260,7 @@ public class LeafOrganizationMembershipService {
 				}
 			}
 			if (alreadyAMember) {
-				throw new BadRequestException("This user is already part of the organization");
+				throw new AlreadyExistsException("This user is already part of the organization");
 			}
 			invitation.setAccountId(existingAccount.getId());
 		}
@@ -334,7 +337,7 @@ public class LeafOrganizationMembershipService {
 
 		for (OrganizationMembership member : organization.getMembers()) {
 			if (this.coreContext.getAccount().getId().equals(member.getAccountId())) {
-				throw new BadRequestException("Already a member of this organization.");
+				throw new AlreadyExistsException("Already a member of this organization.");
 			}
 		}
 
@@ -447,11 +450,11 @@ public class LeafOrganizationMembershipService {
 		}
 		LeafOrganization organization = optOrganization.get();
 		if (!organization.getCandidatureManagement().isEnabled()) {
-			throw new BadRequestException("Cannot candidate to this organization");
+			throw new OperationNotAllowedException("Cannot candidate to this organization");
 		}
 		for (OrganizationMembership member : organization.getMembers()) {
 			if (member.getAccountId().equals(me.getId())) {
-				throw new BadRequestException("Already a member of the organization");
+				throw new AlreadyExistsException("Already a member of the organization");
 			}
 		}
 		String existingRoleName = null;
@@ -510,7 +513,7 @@ public class LeafOrganizationMembershipService {
 		LeafOrganization organization = this.coreContext.getOrganization();
 		
 		if (!organization.getCandidatureManagement().isEnabled()) {
-			throw new BadRequestException("Organization does not accept candidatures.");
+			throw new OperationNotAllowedException("Organization does not accept candidatures.");
 		}
 
 
@@ -527,7 +530,7 @@ public class LeafOrganizationMembershipService {
 
 		for (OrganizationMembership member : organization.getMembers()) {
 			if (member.getAccountId().equals(candidature.getAccountId())) {
-				throw new BadRequestException("Already a member of this organization.");
+				throw new AlreadyExistsException("Already a member of this organization.");
 			}
 		}
 		candidature.setStatus(OrganizationCandidatureStatus.ACCEPTED);

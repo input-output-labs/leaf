@@ -1,9 +1,7 @@
 package fr.iolabs.leaf.analytics;
 
-import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import javax.annotation.security.PermitAll;
@@ -18,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.analytics.models.LeafAnalyticEvent;
+import fr.iolabs.leaf.common.pagination.ListWindow;
+import fr.iolabs.leaf.common.pagination.PaginationResponse;
 
 @RestController
 @RequestMapping("/api/analytics")
@@ -45,11 +45,13 @@ public class LeafAnalyticsController {
 	@CrossOrigin
 	@PermitAll
 	@GetMapping()
-	public List<LeafAnalyticEvent> getAnalyticsByAccountId(
-			@RequestParam(value = "accountId", required = false) String accountId) {
-		List<LeafAnalyticEvent> events = this.analyticsRepository.findAll();
-		List<LeafAnalyticEvent> filteredEvents = events.stream().filter(event -> event.getAccountId().equals(accountId))
+	public PaginationResponse<LeafAnalyticEvent> getAnalyticsByAccountId(
+			@RequestParam(value = "accountId", required = false) String accountId,
+			@RequestParam(required = false) Integer limit,
+			@RequestParam(required = false) Integer offset) {
+		List<LeafAnalyticEvent> filteredEvents = this.analyticsRepository.findAll().stream()
+				.filter(event -> event.getAccountId().equals(accountId))
 				.collect(Collectors.toList());
-		return filteredEvents;
+		return ListWindow.apply(filteredEvents, limit, offset);
 	}
 }

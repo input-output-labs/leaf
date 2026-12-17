@@ -13,6 +13,10 @@ public class ValidationException extends WebException {
 		this.errors = errors == null ? List.of() : List.copyOf(errors);
 	}
 
+	public static ValidationException field(String field, String code, String message) {
+		return new ValidationException(List.of(new ProblemFieldError(field, code, message)));
+	}
+
 	public List<ProblemFieldError> getErrors() {
 		return errors;
 	}

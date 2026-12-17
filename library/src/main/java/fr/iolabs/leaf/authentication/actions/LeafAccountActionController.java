@@ -122,7 +122,9 @@ public class LeafAccountActionController {
 	@PostMapping("/me/profile")
 	public LeafAccount updateProfile(@RequestBody LeafAccountProfile profile) {
 		if (!profile.isValid()) {
-			throw new BadRequestException("Invalid profile information");
+			throw new fr.iolabs.leaf.common.errors.ValidationException(
+					java.util.List.of(new fr.iolabs.leaf.common.errors.ProblemFieldError("phoneNumber", "INVALID_VALUE",
+							"Phone number must use the international format")));
 		}
 		return this.privacyHelper.protectAccount(this.accountService.updateProfile(profile));
 	}
@@ -190,11 +192,10 @@ public class LeafAccountActionController {
 			throw new BadRequestException("Email must not be null or blank");
 		}
 		boolean exists = accountService.isEmailAssociated(email.toLowerCase());
-		if (exists) {
-			return ResponseEntity.ok().build();
-		} else {
-			return ResponseEntity.notFound().build();
+		if (!exists) {
+			throw new NotFoundException("No account is associated with this email");
 		}
+		return ResponseEntity.ok().build();
 	}
 
 	@CrossOrigin

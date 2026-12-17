@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import fr.iolabs.leaf.LeafContext;
+import fr.iolabs.leaf.common.errors.AlreadyExistsException;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.InternalServerErrorException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
@@ -106,7 +107,7 @@ public class LeafOrganizationPoliciesService {
 
 		organization.getPolicies().getRoles().forEach(role -> {
 			if (name.equals(role.getName())) {
-				throw new BadRequestException("A role with this name already exists");
+				throw new AlreadyExistsException("A role with this name already exists");
 			}
 		});
 

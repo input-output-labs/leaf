@@ -331,10 +331,10 @@ public class LeafAccountService {
 
 	private void validateScopes(Set<String> scopes) {
 		if (scopes == null || scopes.isEmpty() || scopes.stream().anyMatch(scope -> scope == null || scope.isBlank())) {
-			throw new BadRequestException("At least one scope is required");
+			throw fr.iolabs.leaf.common.errors.ValidationException.field("scopes", "REQUIRED", "At least one scope is required");
 		}
 		if (!new HashSet<>(this.scopeService.listScopes()).containsAll(scopes)) {
-			throw new BadRequestException("Unknown scope");
+			throw fr.iolabs.leaf.common.errors.ValidationException.field("scopes", "INVALID_VALUE", "Unknown scope");
 		}
 	}
 
@@ -378,14 +378,15 @@ public class LeafAccountService {
 		LeafAccount me = this.coreContext.getAccount();
 		if ("email".equalsIgnoreCase(accountVerification.getType())) {
 			if (!me.getAccountVerification().validateEmailVerificationCode(accountVerification.getCode())) {
-				throw new BadRequestException("Wrong account verification code");
+				throw fr.iolabs.leaf.common.errors.ValidationException.field("code", "INVALID_VALUE", "Wrong account verification code");
 			}
 		} else if ("mobile".equalsIgnoreCase(accountVerification.getType())) {
 			if (!me.getAccountVerification().validateMobileVerificationCode(accountVerification.getCode())) {
-				throw new BadRequestException("Wrong account verification code");
+				throw fr.iolabs.leaf.common.errors.ValidationException.field("code", "INVALID_VALUE", "Wrong account verification code");
 			}
 		} else {
-			throw new BadRequestException("Invalid account verification type: " + accountVerification.getType());
+			throw fr.iolabs.leaf.common.errors.ValidationException.field("type", "INVALID_VALUE",
+					"Invalid account verification type: " + accountVerification.getType());
 		}
 		return this.accountRepository.save(me);
 	}

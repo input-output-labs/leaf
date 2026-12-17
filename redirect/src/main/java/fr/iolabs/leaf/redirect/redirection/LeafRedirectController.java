@@ -7,6 +7,8 @@ import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
+import fr.iolabs.leaf.common.errors.ProblemFieldError;
+import fr.iolabs.leaf.common.errors.ValidationException;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -61,11 +63,15 @@ public class LeafRedirectController {
 	@PostMapping("/batches")
 	public ResponseEntity<LeafRedirectionCreationBatch> createRedirects(
 			@RequestBody LeafRedirectionCreationBatch redirectionCreationBatch) {
+		java.util.List<ProblemFieldError> errors = new java.util.ArrayList<>();
 		if (Strings.isBlank(redirectionCreationBatch.getComment())) {
-			throw new BadRequestException("Batch must contain a comment");
+			errors.add(new ProblemFieldError("comment", "REQUIRED", "Batch must contain a comment"));
 		}
 		if (redirectionCreationBatch.getSize() <= 0) {
-			throw new BadRequestException("Batch must contain a positive non-null size");
+			errors.add(new ProblemFieldError("size", "INVALID_VALUE", "Batch must contain a positive non-null size"));
+		}
+		if (!errors.isEmpty()) {
+			throw new ValidationException(errors);
 		}
 		LeafRedirectionCreationBatch previousBatch = this.redirectionCreationBatchRepository
 				.findFirstByOrderByEndAtDesc();

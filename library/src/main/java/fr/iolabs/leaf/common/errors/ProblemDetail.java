@@ -22,7 +22,7 @@ public class ProblemDetail {
 
 	public static ProblemDetail fromWebException(WebException exception, String instance) {
 		String detail = exception.getName();
-		ProblemDetail problem = build(exception.getCode(), titleOf(detail), detail, instance);
+		ProblemDetail problem = build(exception.getCode(), titleOf(detail), detail, instance, exception.getProblemCode());
 		if (exception instanceof ValidationException) {
 			problem.setErrors(((ValidationException) exception).getErrors());
 		}
@@ -39,7 +39,11 @@ public class ProblemDetail {
 	}
 
 	private static ProblemDetail build(int status, String title, String detail, String instance) {
-		String code = ProblemCodes.forStatus(status);
+		return build(status, title, detail, instance, null);
+	}
+
+	private static ProblemDetail build(int status, String title, String detail, String instance, String problemCode) {
+		String code = problemCode != null ? problemCode : ProblemCodes.forStatus(status);
 		ProblemDetail problem = new ProblemDetail();
 		problem.type = TYPE_BASE + code.toLowerCase(Locale.ROOT).replace('_', '-');
 		problem.title = title;

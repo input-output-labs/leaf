@@ -3,6 +3,7 @@ package fr.iolabs.leaf.odoo.opportunity;
 import fr.iolabs.leaf.common.errors.WebException;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
+import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.odoo.OdooCredentials;
 import fr.iolabs.leaf.odoo.OdooCredentialsResolver;
 import fr.iolabs.leaf.odoo.OdooIntegrationException;
@@ -133,6 +134,10 @@ public class OdooOpportunityService {
 	}
 
 	public List<OdooOpportunity> listOpportunitiesPage(OdooCredentials credentials, Integer limit, int offset) {
+		return this.listOpportunitiesResponse(credentials, limit, offset).getItems();
+	}
+
+	public PaginationResponse<OdooOpportunity> listOpportunitiesResponse(OdooCredentials credentials, Integer limit, int offset) {
 		if (offset < 0) {
 			throw new BadRequestException("offset must be >= 0");
 		}
@@ -142,6 +147,7 @@ public class OdooOpportunityService {
 			int uid = this.odooRpcClient.authenticate(credentials);
 			List<Object> domain = this.resolveOpportunityDomain();
 			List<String> fields = this.resolveOpportunityFields(credentials, uid);
+			int total = this.odooRpcClient.searchCount(credentials, uid, CRM_LEAD_MODEL, domain);
 			List<Map<String, Object>> rows =
 				this.odooRpcClient.searchRead(
 						credentials,
@@ -153,7 +159,7 @@ public class OdooOpportunityService {
 						safeOffset,
 						"id desc"
 					);
-			return this.mapOpportunityRows(credentials, uid, rows);
+			return PaginationResponse.of(this.mapOpportunityRows(credentials, uid, rows), total, pageLimit, safeOffset);
 		} catch (OdooIntegrationException exception) {
 			LOGGER.error("Failed to list Odoo opportunities page (offset={})", offset, exception);
 			throw exception;

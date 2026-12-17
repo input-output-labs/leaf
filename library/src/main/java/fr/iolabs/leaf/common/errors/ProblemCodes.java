@@ -9,6 +9,8 @@ public final class ProblemCodes {
 	public static final String METHOD_NOT_ALLOWED = "METHOD_NOT_ALLOWED";
 	public static final String UNSUPPORTED_MEDIA_TYPE = "UNSUPPORTED_MEDIA_TYPE";
 	public static final String INVALID_STATE_TRANSITION = "INVALID_STATE_TRANSITION";
+	public static final String RESOURCE_ALREADY_EXISTS = "RESOURCE_ALREADY_EXISTS";
+	public static final String OPERATION_NOT_ALLOWED = "OPERATION_NOT_ALLOWED";
 	public static final String VALIDATION_ERROR = "VALIDATION_ERROR";
 	public static final String INTERNAL_ERROR = "INTERNAL_ERROR";
 

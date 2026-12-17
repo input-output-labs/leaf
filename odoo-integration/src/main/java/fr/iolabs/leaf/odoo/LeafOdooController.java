@@ -2,8 +2,10 @@ package fr.iolabs.leaf.odoo;
 
 import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.pagination.ListWindow;
+import fr.iolabs.leaf.common.pagination.PaginationRequest;
 import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.common.annotations.Scope;
+import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.odoo.contact.OdooContact;
 import fr.iolabs.leaf.odoo.contact.OdooContactService;
@@ -70,8 +72,7 @@ public class LeafOdooController {
 		int resolvedLimit = ListWindow.resolveLimit(limit);
 		int resolvedOffset = ListWindow.resolveOffset(offset);
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
-		List<OdooContact> items = this.odooContactService.listContacts(credentials, resolvedLimit, resolvedOffset, query);
-		return remotePage(items, resolvedLimit, resolvedOffset);
+		return this.odooContactService.listContactsPage(credentials, resolvedLimit, resolvedOffset, query);
 	}
 
 	@CrossOrigin
@@ -105,8 +106,7 @@ public class LeafOdooController {
 		int resolvedLimit = ListWindow.resolveLimit(limit);
 		int resolvedOffset = ListWindow.resolveOffset(offset);
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
-		List<OdooOpportunity> items = this.odooOpportunityService.listOpportunitiesPage(credentials, resolvedLimit, resolvedOffset);
-		return remotePage(items, resolvedLimit, resolvedOffset);
+		return this.odooOpportunityService.listOpportunitiesResponse(credentials, resolvedLimit, resolvedOffset);
 	}
 
 	@CrossOrigin
@@ -119,16 +119,27 @@ public class LeafOdooController {
 		int resolvedLimit = ListWindow.resolveLimit(limit);
 		int resolvedOffset = ListWindow.resolveOffset(offset);
 		OdooCredentials credentials = this.odooCredentialsResolver.resolveForApi();
-		List<OdooProduct> items = this.odooProductQueryService.listProducts(credentials, resolvedLimit, resolvedOffset);
-		return remotePage(items, resolvedLimit, resolvedOffset);
+		return this.odooProductQueryService.listProductsPage(credentials, resolvedLimit, resolvedOffset);
 	}
 
 	@CrossOrigin
 	@Scope("odoo:read")
 	@PostMapping("/products/stock")
-	public PaginationResponse<OdooProductStock> readProductStock(@RequestBody OdooProductStockRequest request) {
-		List<Integer> productIds = request != null ? request.getProductIds() : List.of();
-		return ListWindow.apply(this.odooStockQueryService.findByProductIds(productIds), null, null);
+	public PaginationResponse<OdooProductStock> readProductStock(
+		@RequestBody OdooProductStockRequest request,
+		@RequestParam(name = "limit", required = false) Integer limit,
+		@RequestParam(name = "offset", required = false) Integer offset
+	) {
+		List<Integer> productIds = request != null && request.getProductIds() != null ? request.getProductIds() : List.of();
+		if (productIds.size() > PaginationRequest.MAX_LIMIT && limit == null) {
+			throw new BadRequestException("limit is required when more than " + PaginationRequest.MAX_LIMIT + " product ids are requested");
+		}
+		List<OdooProductStock> stocks = this.odooStockQueryService.findByProductIds(productIds);
+		if (limit == null) {
+			int pageLimit = stocks.isEmpty() ? PaginationRequest.DEFAULT_LIMIT : stocks.size();
+			return PaginationResponse.of(stocks, stocks.size(), pageLimit, 0);
+		}
+		return ListWindow.apply(stocks, limit, offset);
 	}
 
 	@CrossOrigin
@@ -197,11 +208,5 @@ public class LeafOdooController {
 			limit,
 			offset
 		);
-	}
-
-	private static <T> PaginationResponse<T> remotePage(List<T> items, int limit, int offset) {
-		boolean fullPage = items.size() == limit;
-		long total = fullPage ? (long) offset + items.size() + 1 : (long) offset + items.size();
-		return PaginationResponse.of(items, total, limit, offset);
 	}
 }

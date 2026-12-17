@@ -1,6 +1,7 @@
 package fr.iolabs.leaf.odoo.product;
 
 import fr.iolabs.leaf.common.errors.WebException;
+import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.odoo.OdooCredentials;
 import fr.iolabs.leaf.odoo.OdooCredentialsResolver;
 import fr.iolabs.leaf.odoo.OdooIntegrationException;
@@ -42,6 +43,10 @@ public class OdooProductQueryService {
 	}
 
 	public List<OdooProduct> listProducts(OdooCredentials credentials, Integer limit, int offset) {
+		return this.listProductsPage(credentials, limit, offset).getItems();
+	}
+
+	public PaginationResponse<OdooProduct> listProductsPage(OdooCredentials credentials, Integer limit, int offset) {
 		int safeLimit = sanitizeLimit(limit);
 		try {
 			int uid = this.odooRpcClient.authenticate(credentials);
@@ -49,14 +54,15 @@ public class OdooProductQueryService {
 				OdooValueMapper.toFieldNames(this.odooRpcClient.fieldsGet(credentials, uid, PRODUCT_MODEL));
 			List<String> fields = this.resolveProductFields(availableFields, true);
 			List<Object> domain = List.of(List.of("active", "=", true));
+			int total = this.odooRpcClient.searchCount(credentials, uid, PRODUCT_MODEL, domain);
 			List<Map<String, Object>> rows =
 				this.odooRpcClient.searchRead(credentials, uid, PRODUCT_MODEL, domain, fields, safeLimit, offset, "name asc");
 			List<OdooProduct> products = new ArrayList<>();
 			for (Map<String, Object> row : rows) {
 				products.add(this.mapProduct(row, credentials, true));
 			}
-			LOGGER.debug("Listed {} Odoo products", products.size());
-			return products;
+			LOGGER.debug("Listed {} Odoo products of {}", products.size(), total);
+			return PaginationResponse.of(products, total, safeLimit, offset);
 		} catch (OdooIntegrationException exception) {
 			LOGGER.error("Failed to list Odoo products", exception);
 			throw exception;

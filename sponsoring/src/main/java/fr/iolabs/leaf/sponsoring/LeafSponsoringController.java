@@ -7,9 +7,12 @@ import fr.iolabs.leaf.authentication.privacy.LeafPrivacyService;
 import fr.iolabs.leaf.common.LeafModuleService;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
+import fr.iolabs.leaf.common.errors.AlreadyExistsException;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
+import fr.iolabs.leaf.common.errors.OperationNotAllowedException;
 import fr.iolabs.leaf.common.errors.UnauthorizedException;
+import fr.iolabs.leaf.common.errors.ValidationException;
 
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,7 +52,7 @@ public class LeafSponsoringController {
 	@PostMapping(path = "/me/sponsoring/sponsor")
 	public LeafAccount setSponsor(@RequestBody SetSponsorAction setSponsorAction) {
 		if (Strings.isBlank(setSponsorAction.getSponsorId())) {
-			throw new BadRequestException("The sponsorId must not be empty");
+			throw ValidationException.field("sponsorId", "REQUIRED", "The sponsorId must not be empty");
 		}
 
 		Optional<LeafAccount> sponsorAccountOpt = this.sponsoringAccountRepository.findAccountBySponsorCode(setSponsorAction.getSponsorId());
@@ -65,15 +68,15 @@ public class LeafSponsoringController {
 		this.applicationEventPublisher.publishEvent(new SponsoringRegistrationEvent(this, sponsorAccount.getId()));
 
 		if (myAccount.getId().equals(sponsorAccount.getId())) {
-			throw new BadRequestException("You cannot be your own sponsor");
+			throw new OperationNotAllowedException("You cannot be your own sponsor");
 		}
 
 		if (mySponsoring.getSponsorId() != null) {
-			throw new BadRequestException("This account already has a sponsor");
+			throw new AlreadyExistsException("This account already has a sponsor");
 		}
 
 		if (sponsorSponsoring.getAffiliatedIds().size() >= MAX_AFFILIATED_COUNT) {
-			throw new BadRequestException("The sponsor has already reach it maximum count of affiliated");
+			throw new OperationNotAllowedException("The sponsor has already reach it maximum count of affiliated");
 		}
 
 		mySponsoring.setSponsorId(sponsorAccount.getId());

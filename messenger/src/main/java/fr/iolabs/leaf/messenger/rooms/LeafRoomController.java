@@ -60,7 +60,7 @@ public class LeafRoomController {
 	@PostMapping
 	public ResponseEntity<Room> createRoom(@RequestBody Room from) {
 		if (Strings.isBlank(from.getName())) {
-			throw new BadRequestException("room's name cannot be empty");
+			throw fr.iolabs.leaf.common.errors.ValidationException.field("name", "REQUIRED", "Room name cannot be empty");
 		}
 
 		Room room = new Room();

@@ -24,7 +24,7 @@ public class LeafOrganizationPoliciesController {
 	public LeafOrganization createNewRole(@RequestBody AddRoleToOrganizationAction action) {
 		String newRoleName = action.getName();
 		if (newRoleName == null || newRoleName.isBlank()) {
-			throw new BadRequestException("Name must not be empty");
+			throw fr.iolabs.leaf.common.errors.ValidationException.field("name", "REQUIRED", "Name must not be empty");
 		}
 		return this.organizationPoliciesService.createNewRole(newRoleName);
 	}

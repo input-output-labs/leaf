@@ -1,5 +1,6 @@
 package fr.iolabs.leaf.payment.services;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -9,6 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
+import fr.iolabs.leaf.common.errors.ProblemFieldError;
+import fr.iolabs.leaf.common.errors.ValidationException;
 import fr.iolabs.leaf.payment.plan.config.LeafPaymentConfig;
 import fr.iolabs.leaf.payment.plan.config.PlanAttachment;
 
@@ -36,20 +39,24 @@ public class LeafServiceService {
         if (leafService == null) {
             throw new BadRequestException("Service cannot be null");
         }
+        List<ProblemFieldError> errors = new ArrayList<>();
         if (leafService.getKey() == null || leafService.getKey().trim().isEmpty()) {
-            throw new BadRequestException("Service key cannot be null or empty");
+            errors.add(new ProblemFieldError("key", "REQUIRED", "Service key cannot be null or empty"));
         }
         if (leafService.getAttachmentType() == null) {
-            throw new BadRequestException("Attachment type cannot be null");
+            errors.add(new ProblemFieldError("attachmentType", "REQUIRED", "Attachment type cannot be null"));
         }
         if (leafService.getAttachedTo() == null || leafService.getAttachedTo().trim().isEmpty()) {
-            throw new BadRequestException("Attached to cannot be null or empty");
+            errors.add(new ProblemFieldError("attachedTo", "REQUIRED", "Attached to cannot be null or empty"));
         }
         if (leafService.getUnitPrice() < 0) {
-            throw new BadRequestException("Unit price cannot be negative");
+            errors.add(new ProblemFieldError("unitPrice", "INVALID_VALUE", "Unit price cannot be negative"));
         }
         if (leafService.getQuantity() < 0) {
-            throw new BadRequestException("Quantity cannot be negative");
+            errors.add(new ProblemFieldError("quantity", "INVALID_VALUE", "Quantity cannot be negative"));
+        }
+        if (!errors.isEmpty()) {
+            throw new ValidationException(errors);
         }
         
         LeafService service = leafServiceRepository.save(leafService);
