@@ -20,6 +20,7 @@ import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.admin.whitelisting.AuthorizedEmail;
 import fr.iolabs.leaf.admin.whitelisting.WhitelistingService;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.Scope;
 
 @RestController
@@ -35,6 +36,7 @@ public class LeafAdminController {
 	@AdminOnly
 	@CrossOrigin
 	@Scope("admin:access:read")
+	@MCPInclude(name = "admin.authorizedEmails", description = "Liste les e-mails autorisés")
 	@GetMapping("/authorizedemails")
 	public fr.iolabs.leaf.common.pagination.PaginationResponse<AuthorizedEmail> listAllAuthorizedEmails(
 			@RequestParam(required = false) Integer limit,
@@ -45,6 +47,7 @@ public class LeafAdminController {
 	@AdminOnly
 	@CrossOrigin
 	@Scope("admin:access:write")
+	@MCPInclude(name = "admin.addAuthorizedEmails", description = "Ajoute des e-mails autorisés")
 	@PostMapping("/authorizedemails")
 	public ResponseEntity<Void> addAuthorizedEmails(@RequestBody List<String> emails) {
 		List<AuthorizedEmail> authorizedEmails = getEmails(emails);
@@ -56,6 +59,7 @@ public class LeafAdminController {
 	@AdminOnly
 	@CrossOrigin
 	@Scope("admin:access:write")
+	@MCPInclude(name = "admin.removeAuthorizedEmails", description = "Retire des e-mails autorisés")
 	@PostMapping("/authorizedemails/remove")
 	public ResponseEntity<Void> removeAuthorizedEmails(@RequestBody List<String> emails) {
 		List<AuthorizedEmail> authorizedEmails = getEmails(emails);
@@ -71,6 +75,7 @@ public class LeafAdminController {
 	@AdminOnly
 	@CrossOrigin
 	@Scope("admin:access:read")
+	@MCPInclude(name = "admin.admins", description = "Liste les e-mails des administrateurs")
 	@GetMapping("/admins")
 	public fr.iolabs.leaf.common.pagination.PaginationResponse<String> listAllAdminsEmail(
 			@RequestParam(required = false) Integer limit,
@@ -81,6 +86,7 @@ public class LeafAdminController {
 	@AdminOnly
 	@CrossOrigin
 	@Scope("admin:access:write")
+	@MCPInclude(name = "admin.addAdmin", description = "Ajoute un administrateur")
 	@PostMapping("/admins")
 	public ResponseEntity<Void> addAdmin(@RequestBody String newAdminAccountId) {
 		this.adminService.addAdmin(newAdminAccountId);
@@ -90,6 +96,7 @@ public class LeafAdminController {
 	@AdminOnly
 	@CrossOrigin
 	@Scope("admin:access:write")
+	@MCPInclude(name = "admin.removeAdmin", description = "Retire un administrateur")
 	@DeleteMapping("/admins/{email:.*}")
 	public ResponseEntity<Void> removeAdmin(@PathVariable String email) {
 		this.adminService.removeAdmin(email);

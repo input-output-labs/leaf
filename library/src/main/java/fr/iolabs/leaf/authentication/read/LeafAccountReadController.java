@@ -8,6 +8,7 @@ import fr.iolabs.leaf.authentication.LeafAccountRepository;
 import fr.iolabs.leaf.authentication.LeafAccountService;
 import fr.iolabs.leaf.authentication.model.*;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.pagination.PaginationResponse;
@@ -38,6 +39,7 @@ public class LeafAccountReadController {
 	private LeafAccountService accountService;
 
 	@CrossOrigin
+	@MCPInclude(name = "account.list", description = "Liste tous les comptes")
 	@GetMapping("/all")
 	@AdminOnly
 	@Scope("admin:account:read")
@@ -49,6 +51,7 @@ public class LeafAccountReadController {
 	}
 
 	@CrossOrigin
+	@MCPInclude(name = "account.search", description = "Recherche des comptes")
 	@PostMapping("/search")
 	@AdminOnly
 	@Scope("admin:account:read")
@@ -58,6 +61,7 @@ public class LeafAccountReadController {
 
 	@CrossOrigin
 	@Scope("account:read")
+	@MCPInclude(name = "account.me", description = "Compte connecté")
 	@GetMapping("/me")
 	public LeafAccount getUser() {
 		LeafAccount me = this.coreContext.getAccount();
@@ -67,6 +71,7 @@ public class LeafAccountReadController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:account:read")
+	@MCPInclude(name = "account.autocomplete", description = "Autocomplète les comptes")
 	@GetMapping("/autocomplete")
 	public PaginationResponse<LeafAccount> autocomplete(@RequestParam("input") String input,
 			@RequestParam(required = false) Integer limit,

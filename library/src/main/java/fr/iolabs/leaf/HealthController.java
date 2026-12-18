@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import fr.iolabs.leaf.common.annotations.MCPInclude;
+
 @RestController
 @RequestMapping("/api/health")
 public class HealthController {
@@ -42,6 +44,7 @@ public class HealthController {
 
     @CrossOrigin
     @PermitAll
+    @MCPInclude(name = "health.status", description = "Lit l'état de santé du serveur")
     @GetMapping
     public ResponseEntity<Map<String, Object>> apiHealth() {
         Map<String, Object> response = new HashMap<>();

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.pagination.ListWindow;
 
@@ -29,6 +30,7 @@ public class LeafStatisticsController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:statistics:read")
+	@MCPInclude(name = "statistics.list", description = "Liste les statistiques")
 	@GetMapping
 	public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafStatistic> listStatistics(
 			@RequestParam(required = false) Integer limit,

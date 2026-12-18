@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.LeafContext;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.pagination.PaginationRequest;
@@ -32,6 +33,7 @@ public class LeafNotificationController {
 
 	@CrossOrigin
 	@Scope("account:read")
+	@MCPInclude(name = "notifications.mine", description = "Liste les notifications du compte connecté")
 	@GetMapping("/mine")
 	public PaginationResponse<LeafNotification> listMyNotifications(
 			@RequestParam(required = false) Integer limit,
@@ -48,6 +50,7 @@ public class LeafNotificationController {
 
 	@CrossOrigin
 	@Scope("account:write")
+	@MCPInclude(name = "notifications.markSeen", description = "Marque des notifications comme vues")
 	@PostMapping("/seen")
 	public PaginationResponse<LeafNotification> setNotificationsAsSeen(@RequestBody List<String> ids) {
 		Iterable<LeafNotification> existingNotifications = this.notificationRepository.findAllById(ids);

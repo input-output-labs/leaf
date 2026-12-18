@@ -3,6 +3,7 @@ package fr.iolabs.leaf.messenger.rooms.messages;
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.pagination.ListWindow;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.messenger.rooms.Room;
@@ -34,6 +35,7 @@ public class LeafMessageController {
 
     @CrossOrigin
     @Scope("messenger:read")
+    @MCPInclude(name = "messenger.messages", description = "Liste les messages d'un salon")
     @GetMapping(path="/messages")
     public fr.iolabs.leaf.common.pagination.PaginationResponse<Message> listAllMessages(
             @PathVariable String roomId,
@@ -45,6 +47,7 @@ public class LeafMessageController {
 
     @CrossOrigin
     @Scope("messenger:read")
+    @MCPInclude(name = "messenger.message", description = "Lit un message d'un salon")
     @GetMapping(path="/messages/{messageId}")
     public Message findMessage(@PathVariable String roomId, @PathVariable String messageId) {
         Room room = this.roomController.findRoomById(roomId);
@@ -61,6 +64,7 @@ public class LeafMessageController {
 
     @CrossOrigin
     @Scope("messenger:write")
+    @MCPInclude(name = "messenger.createMessage", description = "Envoie un message dans un salon")
     @PostMapping(path="/messages")
     public ResponseEntity<Message> createMessage(@PathVariable String roomId, @RequestBody Message from) {
         Room room = this.roomController.findRoomById(roomId);
@@ -83,6 +87,7 @@ public class LeafMessageController {
 
     @CrossOrigin
     @Scope("messenger:write")
+    @MCPInclude(name = "messenger.updateMessage", description = "Met à jour un message")
     @PatchMapping(path = "/messages/{messageId}")
     public Message updateMessage(@PathVariable String roomId, @PathVariable String messageId, @RequestBody Message from) {
         Room room = this.roomController.findRoomById(roomId);
@@ -108,6 +113,7 @@ public class LeafMessageController {
 
     @CrossOrigin
     @Scope("messenger:write")
+    @MCPInclude(name = "messenger.deleteMessage", description = "Supprime un message")
     @DeleteMapping(path = "/messages/{messageId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteMessage(@PathVariable String roomId, @PathVariable String messageId) {

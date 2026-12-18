@@ -1,6 +1,7 @@
 package fr.iolabs.leaf.organization.policies;
 
 import fr.iolabs.leaf.common.annotations.LeafEligibilityCheck;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.organization.membership.actions.AddRoleToOrganizationAction;
@@ -21,6 +22,7 @@ public class LeafOrganizationPoliciesController {
 	@CrossOrigin
 	@LeafEligibilityCheck({"managePolicies"})
 	@Scope("organization:write")
+	@MCPInclude(name = "organization.createRole", description = "Crée un rôle dans l'organisation sélectionnée")
 	@PostMapping("/roles")
 	public LeafOrganization createNewRole(@RequestBody AddRoleToOrganizationAction action) {
 		String newRoleName = action.getName();
@@ -33,6 +35,7 @@ public class LeafOrganizationPoliciesController {
 	@CrossOrigin
 	@LeafEligibilityCheck({"managePolicies"})
 	@Scope("organization:write")
+	@MCPInclude(name = "organization.updateRole", description = "Met à jour un rôle de l'organisation sélectionnée")
 	@PatchMapping("/roles/{roleName}")
 	public LeafOrganization updateRole(@PathVariable String roleName, @RequestBody OrganizationRole role) {
 		if (roleName == null || roleName.isBlank()) {
@@ -44,6 +47,7 @@ public class LeafOrganizationPoliciesController {
 	@CrossOrigin
 	@LeafEligibilityCheck({"managePolicies"})
 	@Scope("organization:write")
+	@MCPInclude(name = "organization.deleteRole", description = "Supprime un rôle de l'organisation sélectionnée")
 	@DeleteMapping("/roles/{roleName}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void deleteRole(@PathVariable String roleName) {

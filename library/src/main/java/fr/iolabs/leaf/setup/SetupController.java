@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.authentication.read.LeafAccountReadController;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.common.pagination.PaginationRequest;
 import fr.iolabs.leaf.eligibilities.LeafEligibilitiesController;
@@ -36,6 +37,7 @@ public class SetupController {
 	private LeafEligibilitiesController leafEligibilitiesController;
 
 	@CrossOrigin
+	@MCPInclude(name = "setup.init", description = "Charge les données d'initialisation de la session")
 	@GetMapping
 	public SetupResponse fetchInitData(
 			@RequestParam(value = "user", required = false, defaultValue = "true") boolean user,

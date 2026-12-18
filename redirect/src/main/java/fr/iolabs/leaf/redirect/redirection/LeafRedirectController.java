@@ -4,6 +4,7 @@ import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
@@ -37,6 +38,7 @@ public class LeafRedirectController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:redirection:read")
+	@MCPInclude(name = "redirections.batches", description = "Liste les lots de redirections")
 	@GetMapping("/batches")
 	public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafRedirectionCreationBatch> listAllRedirectionCreationBatches(
 			@RequestParam(required = false) Integer limit,
@@ -47,6 +49,7 @@ public class LeafRedirectController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:redirection:read")
+	@MCPInclude(name = "redirections.batch", description = "Lit un lot de redirections")
 	@GetMapping(path = "/batches/{id}")
 	public LeafRedirectionCreationBatch findRedirectionCreationBatchById(@PathVariable String id) {
 		Optional<LeafRedirectionCreationBatch> redirectionCreationBatch = this.redirectionCreationBatchRepository
@@ -60,6 +63,7 @@ public class LeafRedirectController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:redirection:write")
+	@MCPInclude(name = "redirections.createBatch", description = "Crée un lot de redirections")
 	@PostMapping("/batches")
 	public ResponseEntity<LeafRedirectionCreationBatch> createRedirects(
 			@RequestBody LeafRedirectionCreationBatch redirectionCreationBatch) {
@@ -105,6 +109,7 @@ public class LeafRedirectController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:redirection:read")
+	@MCPInclude(name = "redirections.list", description = "Liste les redirections d'un lot")
 	@GetMapping
 	public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafRedirection> listAllRedirections(
 			@RequestParam(name = "batchId", required = true) String batchId,
@@ -115,6 +120,7 @@ public class LeafRedirectController {
 
 	@CrossOrigin
 	@PermitAll
+	@MCPInclude(name = "redirections.get", description = "Lit une redirection")
 	@GetMapping("/{redirectionId}")
 	public LeafRedirection findById(@PathVariable(name = "redirectionId") String redirectionId,
 			@RequestParam(name = "hex", defaultValue = "true") boolean hex) {
@@ -141,6 +147,7 @@ public class LeafRedirectController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:redirection:write")
+	@MCPInclude(name = "redirections.update", description = "Met à jour une redirection")
 	@PatchMapping("/{redirectionId}")
 	public LeafRedirection updateById(@PathVariable(name = "redirectionId") String redirectionId,
 			@RequestParam(name = "hex", defaultValue = "true") boolean hex, @RequestBody LeafRedirection updates) {

@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.analytics.models.LeafAnalyticEvent;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.pagination.PaginationResponse;
 
@@ -30,6 +31,7 @@ public class LeafAnalyticsController {
 
 	@CrossOrigin
 	@PermitAll
+	@MCPInclude(name = "analytics.insert", description = "Enregistre des événements d'analytics")
 	@PostMapping()
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void insertAnalytics(@RequestBody List<LeafAnalyticEvent> events) {
@@ -47,6 +49,7 @@ public class LeafAnalyticsController {
 
 	@CrossOrigin
 	@PermitAll
+	@MCPInclude(name = "analytics.list", description = "Liste les événements d'analytics d'un compte")
 	@GetMapping()
 	public PaginationResponse<LeafAnalyticEvent> getAnalyticsByAccountId(
 			@RequestParam(value = "accountId", required = false) String accountId,

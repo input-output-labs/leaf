@@ -27,6 +27,7 @@ import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
 import fr.iolabs.leaf.common.annotations.Scope;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.MandatoryOrganization;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.common.errors.OperationNotAllowedException;
@@ -57,6 +58,7 @@ public class LeafServiceController {
     @AdminOnly
     @CrossOrigin
     @Scope("admin:payment:write")
+    @MCPInclude(name = "payment.createService", description = "Crée un service")
     @PostMapping
     public ResponseEntity<LeafService> createService(@RequestBody LeafService leafService) {
         LeafService saved = leafServiceService.createService(leafService);
@@ -65,6 +67,7 @@ public class LeafServiceController {
     
     @CrossOrigin
     @Scope("payment:read")
+    @MCPInclude(name = "payment.serviceOptions", description = "Liste les services disponibles")
     @GetMapping("/options")
     public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafService> listAvailableServices(
             @RequestParam(required = false) Integer limit,
@@ -78,6 +81,7 @@ public class LeafServiceController {
     @AdminOnly
     @CrossOrigin
     @Scope("admin:payment:read")
+    @MCPInclude(name = "payment.service", description = "Lit un service")
     @GetMapping("/{id}")
     public LeafService getServiceById(@PathVariable String id) {
         return leafServiceService.getServiceById(id);
@@ -89,6 +93,7 @@ public class LeafServiceController {
     @AdminOnly
     @CrossOrigin
     @Scope("admin:payment:write")
+    @MCPInclude(name = "payment.updateService", description = "Met à jour un service")
     @PatchMapping("/{id}")
     public LeafService updateService(@PathVariable String id, @RequestBody LeafService updatedService) {
         return leafServiceService.updateService(id, updatedService);
@@ -100,6 +105,7 @@ public class LeafServiceController {
     @AdminOnly
     @CrossOrigin
     @Scope("admin:payment:write")
+    @MCPInclude(name = "payment.deleteService", description = "Supprime un service")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteService(@PathVariable String id) {
@@ -111,6 +117,7 @@ public class LeafServiceController {
      */
     @CrossOrigin
     @Scope("payment:read")
+    @MCPInclude(name = "payment.organizationServices", description = "Liste les services d'une organisation")
     @GetMapping("/organization/{organizationId}")
     public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafService> getServicesByOrganization(
             @PathVariable String organizationId,
@@ -138,6 +145,7 @@ public class LeafServiceController {
     @CrossOrigin
     @MandatoryOrganization
     @Scope("payment:read")
+    @MCPInclude(name = "payment.myOrganizationServices", description = "Liste les services de l'organisation sélectionnée")
     @GetMapping("/my-organization")
     public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafService> getMyOrganizationServices(
             @RequestParam(required = false) Integer limit,
@@ -153,6 +161,7 @@ public class LeafServiceController {
      */
     @CrossOrigin
     @Scope("payment:read")
+    @MCPInclude(name = "payment.myAccountServices", description = "Liste les services du compte connecté")
     @GetMapping("/my-account")
     public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafService> getMyAccountServices(
             @RequestParam(required = false) Integer limit,
@@ -169,6 +178,7 @@ public class LeafServiceController {
     @AdminOnly
     @CrossOrigin
     @Scope("admin:payment:read")
+    @MCPInclude(name = "payment.searchServices", description = "Recherche des services par clé et rattachement")
     @GetMapping("/search")
     public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafService> getServicesByKeyAndAttachment(
             @RequestParam String key,
@@ -188,6 +198,7 @@ public class LeafServiceController {
     @AdminOnly
     @CrossOrigin
     @Scope("admin:payment:read")
+    @MCPInclude(name = "payment.services", description = "Liste tous les services")
     @GetMapping
     public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafService> getAllServices(
             @RequestParam(required = false) Integer limit,

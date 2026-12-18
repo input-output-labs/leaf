@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 
@@ -35,6 +36,7 @@ public class LeafScheduledTaskController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:tasks:read")
+	@MCPInclude(name = "tasks.get", description = "Lit une tâche planifiée")
 	@GetMapping("/{id}")
 	public LeafScheduledTask findTaskById(@PathVariable String id) {
 		Optional<LeafScheduledTask> optTask = this.scheduledTaskRepository.findById(id);
@@ -47,6 +49,7 @@ public class LeafScheduledTaskController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:tasks:write")
+	@MCPInclude(name = "tasks.execute", description = "Exécute une tâche planifiée")
 	@PostMapping("/{id}/execute")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void executeTaskById(@PathVariable String id) {
@@ -60,6 +63,7 @@ public class LeafScheduledTaskController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:tasks:write")
+	@MCPInclude(name = "tasks.trigger", description = "Déclenche les tâches planifiées dues")
 	@PostMapping("/trigger")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void trigger() {

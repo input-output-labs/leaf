@@ -7,6 +7,7 @@ import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.NotFoundException;
 import fr.iolabs.leaf.eligibilities.LeafEligibility;
@@ -51,6 +52,7 @@ public class LeafOrganizationController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:organization:read")
+	@MCPInclude(name = "organization.list", description = "Liste les organisations")
 	@GetMapping
 	public PaginationResponse<LeafOrganization> listOrganizations(
 			@RequestParam(required = false) String nameFilter,
@@ -62,6 +64,7 @@ public class LeafOrganizationController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:organization:read")
+	@MCPInclude(name = "organization.search", description = "Recherche des organisations")
 	@PostMapping("/search")
 	public PaginationResponse<LeafOrganization> searchOrganizations(
 			@RequestBody(required = false) OrganizationSearchCriteria criteria) {
@@ -71,6 +74,7 @@ public class LeafOrganizationController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:organization:write")
+	@MCPInclude(name = "organization.create", description = "Crée une organisation")
 	@PostMapping
 	public ResponseEntity<LeafOrganization> createOrganization(@RequestBody CreateOrganizationAction action) {
 		LeafOrganization organization = this.organizationService.create(action);
@@ -126,6 +130,7 @@ public class LeafOrganizationController {
 
 	@CrossOrigin
 	@Scope("organization:read")
+	@MCPInclude(name = "organization.mine", description = "Liste les organisations du compte connecté")
 	@GetMapping("/mine")
 	public PaginationResponse<LeafOrganization> listMyOrganizations(
 			@RequestParam(required = false) Integer limit,
@@ -135,6 +140,7 @@ public class LeafOrganizationController {
 
 	@CrossOrigin
 	@Scope("organization:read")
+	@MCPInclude(name = "organization.get", description = "Lit une organisation")
 	@GetMapping("/{organizationId}")
 	public LeafOrganization getOrganizationById(@PathVariable String organizationId) {
 		return this.protectOrganization(this.organizationService.getById(organizationId).orElseThrow(NotFoundException::new));
@@ -142,6 +148,7 @@ public class LeafOrganizationController {
 
 	@CrossOrigin
 	@Scope("organization:write")
+	@MCPInclude(name = "organization.updateProfile", description = "Met à jour le profil d'une organisation")
 	@PostMapping("/{organizationId}/profile")
 	public LeafOrganization updateProfile(@PathVariable String organizationId,
 			@RequestBody LeafAccountProfile profile) {
@@ -151,6 +158,7 @@ public class LeafOrganizationController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:organization:write")
+	@MCPInclude(name = "organization.updateGenericData", description = "Met à jour les données génériques d'une organisation")
 	@PostMapping("/{organizationId}/genericData")
 	public LeafOrganization updateGenericData(@PathVariable String organizationId, @RequestBody Map<String, String> genericData) {
 		Optional<LeafOrganization> optOrganization = this.organizationRepository.findById(organizationId);
@@ -173,6 +181,7 @@ public class LeafOrganizationController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:organization:write")
+	@MCPInclude(name = "organization.updateFlags", description = "Met à jour les flags d'une organisation")
 	@PostMapping("/{organizationId}/flags")
 	public LeafOrganization updateFlags(@PathVariable String organizationId, @RequestBody List<String> flags) {
 		Optional<LeafOrganization> optOrganization = this.organizationRepository.findById(organizationId);
@@ -188,6 +197,7 @@ public class LeafOrganizationController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:organization:write")
+	@MCPInclude(name = "organization.refreshPolicies", description = "Recalcule les politiques de toutes les organisations")
 	@PostMapping("/all/policies/refresh")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void refreshAllOrganizationsPolicies() {

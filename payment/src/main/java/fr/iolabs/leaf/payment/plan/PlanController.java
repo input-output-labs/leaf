@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.errors.NotFoundException;
@@ -38,6 +39,7 @@ public class PlanController {
 
 	@PermitAll
 	@CrossOrigin
+	@MCPInclude(name = "payment.plans", description = "Liste les plans de paiement disponibles")
 	@GetMapping
 	public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafPaymentPlan> fetchPlans(
 			@RequestParam(required = false) Integer limit,
@@ -51,6 +53,7 @@ public class PlanController {
 	@AdminOnly
 	@CrossOrigin
 	@Scope("admin:payment:read")
+	@MCPInclude(name = "payment.allPlans", description = "Liste tous les plans de paiement")
 	@GetMapping("/all")
 	public fr.iolabs.leaf.common.pagination.PaginationResponse<LeafPaymentPlan> fetchAllPlans(
 			@RequestParam(required = false) Integer limit,
@@ -60,6 +63,7 @@ public class PlanController {
 
 	@CrossOrigin
 	@Scope("payment:write")
+	@MCPInclude(name = "payment.selectPlan", description = "Sélectionne un plan de paiement")
 	@PostMapping("/selected")
 	public LeafPaymentPlan selectPlan(@RequestBody() LeafPaymentPlan selectedPlan) {
 		return this.planService.selectPlan(selectedPlan);
@@ -68,6 +72,7 @@ public class PlanController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:payment:write")
+	@MCPInclude(name = "payment.selectPlanForTier", description = "Sélectionne un plan de paiement pour une organisation")
 	@PostMapping("/tier-selection")
 	public LeafPaymentPlan selectPlanForTier(@RequestBody() LeafPaymentPlanTierSelection paymentPlanTierSelection) {
 		Optional<LeafOrganization> optOrganization = organizationRepository.findById(paymentPlanTierSelection.getOrganizationId());
@@ -79,6 +84,7 @@ public class PlanController {
 
 	@CrossOrigin
 	@Scope("payment:read")
+	@MCPInclude(name = "payment.selectedPlan", description = "Lit le plan de paiement sélectionné")
 	@GetMapping("/selected")
 	public LeafPaymentPlanInfo getSelectedPlan() {
 		return this.planService.getSelectedPlan();
@@ -87,6 +93,7 @@ public class PlanController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:payment:read")
+	@MCPInclude(name = "payment.selectedPlanById", description = "Lit le plan de paiement sélectionné d'un compte ou d'une organisation")
 	@GetMapping("/selected/{id}")
 	public LeafPaymentPlanInfo getSelectedPlanById(@PathVariable("id") String id) {
 		return this.planService.getSelectedPlanById(id);
@@ -95,6 +102,7 @@ public class PlanController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:payment:write")
+	@MCPInclude(name = "payment.updatePlanFeatures", description = "Met à jour les fonctionnalités du plan sélectionné")
 	@PostMapping("/selected/{id}/features")
 	public LeafPaymentPlan updateSelectedPlanFeaturesById(@PathVariable("id") String id, @RequestBody List<LeafPaymentPlanFeature> updatedFeatures) {
 		return this.planService.updateSelectedPlanFeaturesById(id, updatedFeatures);

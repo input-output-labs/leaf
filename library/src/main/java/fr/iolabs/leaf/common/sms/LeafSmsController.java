@@ -3,6 +3,7 @@ package fr.iolabs.leaf.common.sms;
 import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.InternalServerErrorException;
@@ -28,6 +29,7 @@ public class LeafSmsController {
     @AdminOnly
     @CrossOrigin
     @Scope("admin:messaging:write")
+    @MCPInclude(name = "messaging.renderSmsTemplate", description = "Génère un SMS à partir d'un modèle")
     @PostMapping("/templates/{id}/render")
     public ResponseEntity<String> generateSmsFromTemplate(@PathVariable String id, @RequestBody SmsRequest smsRequest) {
         if (smsRequest == null) {
@@ -53,6 +55,7 @@ public class LeafSmsController {
     @AdminOnly
     @CrossOrigin
     @Scope("admin:messaging:read")
+    @MCPInclude(name = "messaging.smsTemplates", description = "Liste les modèles de SMS")
     @GetMapping("/templates")
     public ResponseEntity<fr.iolabs.leaf.common.pagination.PaginationResponse<LeafSmsTemplate>> getAllTemplates(
             @RequestParam(required = false) Integer limit,
@@ -64,6 +67,7 @@ public class LeafSmsController {
     @AdminOnly
     @CrossOrigin
     @Scope("admin:messaging:read")
+    @MCPInclude(name = "messaging.smsTemplate", description = "Lit un modèle de SMS")
     @GetMapping("/templates/{id}")
     public LeafSmsTemplate getTemplateById(@PathVariable String id) {
         return this.smsTemplateRepository.findById(id)
@@ -73,6 +77,7 @@ public class LeafSmsController {
     @AdminOnly
     @CrossOrigin
     @Scope("admin:messaging:write")
+    @MCPInclude(name = "messaging.createSmsTemplate", description = "Crée un modèle de SMS")
     @PostMapping("/templates")
     public ResponseEntity<LeafSmsTemplate> generateSMSTemplate(@RequestBody LeafSmsTemplate smsTemplate) {
         if (smsTemplate == null) {

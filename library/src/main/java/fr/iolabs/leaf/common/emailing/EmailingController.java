@@ -28,6 +28,7 @@ import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.emailing.models.BatchCreationAction;
 import fr.iolabs.leaf.common.emailing.models.BatchCreationTestingReport;
@@ -64,6 +65,7 @@ public class EmailingController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:messaging:read")
+	@MCPInclude(name = "emailing.categories", description = "Liste les catégories d'e-mailing")
 	@GetMapping("/categories")
 	public PaginationResponse<LeafEmailingCategory> findAllCategories(
 			@RequestParam(required = false) Integer limit,
@@ -83,6 +85,7 @@ public class EmailingController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:messaging:read")
+	@MCPInclude(name = "emailing.category", description = "Lit une catégorie d'e-mailing")
 	@GetMapping("/categories/{id}")
 	private LeafEmailingCategory findCategoryById(String id) {
 		if ("0".equals(id)) {
@@ -101,6 +104,7 @@ public class EmailingController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:messaging:write")
+	@MCPInclude(name = "emailing.createCategory", description = "Crée une catégorie d'e-mailing")
 	@PostMapping("/categories")
 	public ResponseEntity<LeafEmailingCategory> createCategory(@RequestBody LeafEmailingCategory newCategory) {
 		LeafEmailingCategory saved = this.emailingCategoryRepository.insert(newCategory);
@@ -110,6 +114,7 @@ public class EmailingController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:messaging:write")
+	@MCPInclude(name = "emailing.updateCategory", description = "Met à jour une catégorie d'e-mailing")
 	@PatchMapping("/categories/{id}")
 	public LeafEmailingCategory updateCategory(@PathVariable String id, @RequestBody LeafEmailingCategory newCategory) {
 		if ("0".equals(id)) {
@@ -124,6 +129,7 @@ public class EmailingController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:messaging:write")
+	@MCPInclude(name = "emailing.deleteCategory", description = "Supprime une catégorie d'e-mailing")
 	@DeleteMapping("/categories/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void deleteCategory(@PathVariable String id) {
@@ -137,6 +143,7 @@ public class EmailingController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:messaging:read")
+	@MCPInclude(name = "emailing.batchCategories", description = "Liste les catégories disponibles pour un lot d'e-mails")
 	@GetMapping("/batch")
 	public PaginationResponse<LeafEmailingCategory> findAllBatches(
 			@RequestParam(required = false) Integer limit,
@@ -172,6 +179,7 @@ public class EmailingController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:messaging:write")
+	@MCPInclude(name = "emailing.createBatch", description = "Crée un lot d'e-mails")
 	@PostMapping("/batch")
 	public ResponseEntity<EmailingBatch> createEmailBatch(@RequestBody BatchCreationAction batchCreationAction) {
 		BatchCreationTestingReport report = generateReportObject(batchCreationAction);

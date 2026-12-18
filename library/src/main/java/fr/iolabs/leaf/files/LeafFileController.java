@@ -25,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import fr.iolabs.leaf.LeafContext;
 import fr.iolabs.leaf.common.ResourceResponses;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.InternalServerErrorException;
 
@@ -41,6 +42,7 @@ public class LeafFileController {
 
 	@CrossOrigin
 	@Scope("files:write")
+	@MCPInclude(name = "files.upload", description = "Téléverse un fichier")
 	@PostMapping
 	public ResponseEntity<LeafFileModel> create(@RequestParam("file") MultipartFile file) {
 		String contentType = file.getContentType();
@@ -56,6 +58,7 @@ public class LeafFileController {
 
 	@PermitAll
 	@CrossOrigin
+	@MCPInclude(name = "files.get", description = "Télécharge un fichier")
 	@GetMapping("/{id}")
 	public ResponseEntity<byte[]> findFile(@PathVariable String id) {
 		return this.fileResponse(this.fileService.getById(id), null);
@@ -63,6 +66,7 @@ public class LeafFileController {
 
 	@PermitAll
 	@CrossOrigin
+	@MCPInclude(name = "files.getNamed", description = "Télécharge un fichier avec un nom")
 	@GetMapping("/{id}/{filename:.+}")
 	public ResponseEntity<byte[]> findFile(@PathVariable String id, @PathVariable String filename) {
 		return this.fileResponse(this.fileService.getById(id), filename);

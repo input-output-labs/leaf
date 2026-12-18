@@ -5,6 +5,7 @@ import fr.iolabs.leaf.authentication.LeafAccountRepository;
 import fr.iolabs.leaf.authentication.model.LeafAccount;
 import fr.iolabs.leaf.common.ResourceResponses;
 import fr.iolabs.leaf.common.pagination.ListWindow;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.common.errors.NotFoundException;
@@ -37,6 +38,7 @@ public class LeafRoomController {
 
 	@CrossOrigin
 	@Scope("messenger:read")
+	@MCPInclude(name = "messenger.rooms", description = "Liste les salons")
 	@GetMapping
 	public fr.iolabs.leaf.common.pagination.PaginationResponse<Room> listAllRooms(
 			@RequestParam(required = false) Integer limit,
@@ -46,6 +48,7 @@ public class LeafRoomController {
 
 	@CrossOrigin
 	@Scope("messenger:read")
+	@MCPInclude(name = "messenger.room", description = "Lit un salon")
 	@GetMapping(path = "/{id}")
 	public Room findRoomById(@PathVariable String id) {
 		Optional<Room> room = this.roomRepository.findById(id);
@@ -57,6 +60,7 @@ public class LeafRoomController {
 
 	@CrossOrigin
 	@Scope("messenger:write")
+	@MCPInclude(name = "messenger.createRoom", description = "Crée un salon")
 	@PostMapping
 	public ResponseEntity<Room> createRoom(@RequestBody Room from) {
 		if (Strings.isBlank(from.getName())) {
@@ -85,6 +89,7 @@ public class LeafRoomController {
 
 	@CrossOrigin
 	@Scope("messenger:write")
+	@MCPInclude(name = "messenger.updateRoom", description = "Met à jour un salon")
 	@PatchMapping(path = "/{id}")
 	public Room updateRoom(@PathVariable String id, @RequestBody Room from) {
 		Room room = this.findRoomById(id);
@@ -98,6 +103,7 @@ public class LeafRoomController {
 
 	@CrossOrigin
 	@Scope("messenger:write")
+	@MCPInclude(name = "messenger.deleteRoom", description = "Supprime un salon")
 	@DeleteMapping(path = "/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void deleteRoom(@PathVariable String id) {

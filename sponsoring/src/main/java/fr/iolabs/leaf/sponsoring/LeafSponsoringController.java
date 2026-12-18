@@ -5,6 +5,7 @@ import fr.iolabs.leaf.authentication.model.LeafAccount;
 import fr.iolabs.leaf.authentication.model.profile.LeafAccountProfile;
 import fr.iolabs.leaf.common.LeafModuleService;
 import fr.iolabs.leaf.common.annotations.AdminOnly;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.errors.AlreadyExistsException;
 import fr.iolabs.leaf.common.errors.BadRequestException;
@@ -45,6 +46,7 @@ public class LeafSponsoringController {
 
 	@CrossOrigin
 	@Scope("account:write")
+	@MCPInclude(name = "sponsoring.setSponsor", description = "Associe un parrain au compte connecté")
 	@PostMapping(path = "/me/sponsoring/sponsor")
 	public LeafAccount setSponsor(@RequestBody SetSponsorAction setSponsorAction) {
 		if (Strings.isBlank(setSponsorAction.getSponsorId())) {
@@ -88,6 +90,7 @@ public class LeafSponsoringController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:account:write")
+	@MCPInclude(name = "sponsoring.updateSponsorCode", description = "Met à jour le code parrain d'un compte")
 	@PostMapping(path = "/{accountId}/sponsoring/sponsorcode")
 	public LeafAccount updateSponsorCode(@PathVariable String accountId, @RequestBody SetSponsorCodeAction setSponsorCodeAction) {
 		Optional<LeafAccount> existingAccountWithSponsorCode = this.sponsoringAccountRepository.findAccountBySponsorCode(setSponsorCodeAction.getSponsorCode());
@@ -107,6 +110,7 @@ public class LeafSponsoringController {
 
 	@CrossOrigin
 	@Scope("account:read")
+	@MCPInclude(name = "sponsoring.profiles", description = "Lit le parrain et les filleuls du compte connecté")
 	@GetMapping(path = "/me/sponsoring")
 	public SponsoringProfiles getSponsoringProfiles() {
 		Sponsoring mySponsoring = this.moduleService.get(Sponsoring.class);

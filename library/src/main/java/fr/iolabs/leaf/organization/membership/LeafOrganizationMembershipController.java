@@ -6,6 +6,7 @@ import fr.iolabs.leaf.common.pagination.ListWindow;
 import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.annotations.LeafEligibilityCheck;
+import fr.iolabs.leaf.common.annotations.MCPInclude;
 import fr.iolabs.leaf.common.annotations.MandatoryOrganization;
 import fr.iolabs.leaf.common.errors.BadRequestException;
 import fr.iolabs.leaf.organization.actions.SetMemberRoleAction;
@@ -31,6 +32,7 @@ public class LeafOrganizationMembershipController {
 	@CrossOrigin
 	@AdminOnly
 	@Scope("admin:organization:write")
+	@MCPInclude(name = "organization.addMembers", description = "Ajoute des membres à une organisation")
 	@PostMapping("/{organizationId}/members")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void addUsersToOrganization(@PathVariable String organizationId,
@@ -40,6 +42,7 @@ public class LeafOrganizationMembershipController {
 
 	@CrossOrigin
 	@Scope("organization:read")
+	@MCPInclude(name = "organization.members", description = "Liste les membres d'une organisation")
 	@GetMapping("/{organizationId}/members")
 	public PaginationResponse<LeafAccount> listOrganizationUsers(
 			@PathVariable String organizationId,
@@ -51,6 +54,7 @@ public class LeafOrganizationMembershipController {
 	@CrossOrigin
 	@LeafEligibilityCheck({"manageMembers"})
 	@Scope("organization:write")
+	@MCPInclude(name = "organization.removeMember", description = "Retire un membre de l'organisation sélectionnée")
 	@DeleteMapping("/selected/members/{accountId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void removeUserFromOrganization(@PathVariable String accountId) {
@@ -63,6 +67,7 @@ public class LeafOrganizationMembershipController {
 	@CrossOrigin
 	@LeafEligibilityCheck({"manageMembers"})
 	@Scope("organization:write")
+	@MCPInclude(name = "organization.setMemberRole", description = "Change le rôle d'un membre de l'organisation sélectionnée")
 	@PatchMapping("/selected/members/{accountId}/role")
 	public LeafOrganization setUserRole(@PathVariable String accountId, @RequestBody SetMemberRoleAction action) {
 		if (accountId == null || accountId.isBlank()) {
@@ -74,6 +79,7 @@ public class LeafOrganizationMembershipController {
 	@CrossOrigin
 	@LeafEligibilityCheck({"manageMembers"})
 	@Scope("organization:write")
+	@MCPInclude(name = "organization.invite", description = "Invite un utilisateur dans l'organisation sélectionnée")
 	@PostMapping("/selected/invitations")
 	public LeafOrganization inviteUserToOrganization(@RequestBody InviteUserToOrganizationAction action) {
 		return this.organizationMembershipService.inviteUserToOrganization(action.getEmail());
@@ -81,6 +87,7 @@ public class LeafOrganizationMembershipController {
 
 	@CrossOrigin
 	@Scope("organization:read")
+	@MCPInclude(name = "organization.invitation", description = "Lit une invitation d'organisation")
 	@GetMapping("/{organizationId}/invitations/{email}")
 	public OrganizationInvitationData getInvitationData(@PathVariable String organizationId,
 			@PathVariable String email) {
@@ -93,6 +100,7 @@ public class LeafOrganizationMembershipController {
 	@CrossOrigin
 	@LeafEligibilityCheck({"manageMembers"})
 	@Scope("organization:write")
+	@MCPInclude(name = "organization.cancelInvitation", description = "Annule une invitation de l'organisation sélectionnée")
 	@PostMapping("/selected/invitations/{email}/cancel")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void cancelInvitation(@PathVariable String email) {
@@ -104,6 +112,7 @@ public class LeafOrganizationMembershipController {
 
 	@CrossOrigin
 	@Scope("organization:write")
+	@MCPInclude(name = "organization.acceptInvitation", description = "Accepte une invitation d'organisation")
 	@PostMapping("/{organizationId}/invitations/{email}/accept")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void acceptInvitation(@PathVariable String organizationId, @PathVariable String email) {
@@ -115,6 +124,7 @@ public class LeafOrganizationMembershipController {
 
 	@CrossOrigin
 	@Scope("organization:write")
+	@MCPInclude(name = "organization.declineInvitation", description = "Refuse une invitation d'organisation")
 	@PostMapping("/{organizationId}/invitations/{email}/decline")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void declineInvitation(@PathVariable String organizationId, @PathVariable String email) {
@@ -127,6 +137,7 @@ public class LeafOrganizationMembershipController {
 	@CrossOrigin
 	@MandatoryOrganization
 	@Scope("organization:write")
+	@MCPInclude(name = "organization.enableCandidatures", description = "Active ou désactive les candidatures de l'organisation sélectionnée")
 	@PostMapping("/selected/candidature-management/enable")
 	public LeafOrganization enableCandidatureManagement(@RequestBody boolean enable) {
 		return this.organizationMembershipService.enableCandidatureManagement(enable);
@@ -134,6 +145,7 @@ public class LeafOrganizationMembershipController {
 
 	@CrossOrigin
 	@Scope("organization:write")
+	@MCPInclude(name = "organization.candidate", description = "Dépose une candidature à une organisation")
 	@PostMapping("/{organizationId}/candidature-management/candidate")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void candidateToOrganization(@PathVariable String organizationId, @RequestBody String role) {
@@ -142,6 +154,7 @@ public class LeafOrganizationMembershipController {
 
 	@CrossOrigin
 	@Scope("organization:read")
+	@MCPInclude(name = "organization.candidature", description = "Lit les données de candidature d'une organisation")
 	@GetMapping("/{organizationId}/candidature-management/{role}")
 	public OrganizationCandidatureData getOrganizationCandidatureData(@PathVariable String organizationId, @PathVariable String role) {
 		return this.organizationMembershipService.getOrganizationCandidatureData(organizationId, role);
@@ -150,6 +163,7 @@ public class LeafOrganizationMembershipController {
 	@CrossOrigin
 	@MandatoryOrganization
 	@Scope("organization:write")
+	@MCPInclude(name = "organization.acceptCandidature", description = "Accepte une candidature de l'organisation sélectionnée")
 	@PostMapping("/selected/candidature-management/candidatures/{email}/accept")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void acceptCandidature(@PathVariable String email) {
@@ -161,6 +175,7 @@ public class LeafOrganizationMembershipController {
 
 	@CrossOrigin
 	@Scope("organization:write")
+	@MCPInclude(name = "organization.declineCandidature", description = "Refuse une candidature de l'organisation sélectionnée")
 	@PostMapping("/selected/candidature-management/candidatures/{email}/decline")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void declineCandidature(@PathVariable String email) {
