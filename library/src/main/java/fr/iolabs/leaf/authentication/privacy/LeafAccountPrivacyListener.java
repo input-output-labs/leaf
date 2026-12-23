@@ -3,8 +3,6 @@ package fr.iolabs.leaf.authentication.privacy;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
@@ -16,13 +14,6 @@ import fr.iolabs.leaf.authentication.model.profile.LeafAccountProfile;
 
 @Service
 public class LeafAccountPrivacyListener {
-
-	private final ApplicationEventPublisher events;
-
-	@Autowired
-	public LeafAccountPrivacyListener(ApplicationEventPublisher events) {
-		this.events = events;
-	}
 
 	@EventListener
 	public void onAccount(PrivacyCheckEvent<LeafAccount> event) {
@@ -41,7 +32,6 @@ public class LeafAccountPrivacyListener {
 		if (account.getProfile() != null) {
 			LeafAccountProfile profile = new LeafAccountProfile(account.getProfile());
 			account.setProfile(profile);
-			this.events.publishEvent(new LeafAccountProfilePrivacyEvent(this, account.getId(), profile));
 		}
 		account.setCommunication(null);
 		if (viewer == null || !viewer.isAdmin()) {

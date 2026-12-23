@@ -21,6 +21,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import fr.iolabs.leaf.LeafContext;
+import fr.iolabs.leaf.authentication.model.profile.LeafAccountProfile;
 import fr.iolabs.leaf.common.annotations.Scope;
 import fr.iolabs.leaf.common.pagination.PaginationResponse;
 import fr.iolabs.leaf.eligibilities.LeafEligibilitiesService;
@@ -52,9 +53,11 @@ class PrivacyResponseAdviceTest {
 
 	@Test
 	void publishesRegisteredTypesInsideContainersAndLogsAfter(CapturedOutput output) throws Exception {
+		List<PrivacyCheckEvent<?>> published = new ArrayList<>();
 		PrivacyResponseAdvice advice = advice(Set.of(Membership.class), event -> {
 			if (event instanceof PrivacyCheckEvent<?> privacy) {
 				privacy.handledBy(PrivacyResponseAdviceTest.class);
+				published.add(privacy);
 			}
 		});
 		Group group = group();
@@ -72,13 +75,50 @@ class PrivacyResponseAdviceTest {
 		assertThat(output).doesNotContain(Note.class.getName());
 		assertThat(output).doesNotContain("acc-secret");
 		assertThat(output).doesNotContain("Acme");
+		assertThat(published).hasSize(2);
+		assertThat(published).allSatisfy(event -> {
+			assertThat(event.parent()).isSameAs(group);
+			assertThat(event.field()).isEqualTo("members");
+			assertThat(event.ancestors()).containsExactly(group);
+		});
+	}
+
+	@Test
+	void publishesProfileAfterAccountListenerWouldHaveCopiedIt(CapturedOutput output) throws Exception {
+		List<PrivacyCheckEvent<?>> published = new ArrayList<>();
+		PrivacyResponseAdvice advice = advice(Set.of(AccountHolder.class, LeafAccountProfile.class), event -> {
+			if (event instanceof PrivacyCheckEvent<?> privacy) {
+				privacy.handledBy(PrivacyResponseAdviceTest.class);
+				published.add(privacy);
+			}
+		});
+		AccountHolder holder = new AccountHolder();
+		holder.profile = new LeafAccountProfile();
+		holder.profile.setLastname("Dupont");
+
+		advice.beforeBodyWrite(holder, parameter("probe"), MediaType.APPLICATION_JSON,
+				MappingJackson2HttpMessageConverter.class,
+				new ServletServerHttpRequest(new MockHttpServletRequest("GET", "/api/account/me")),
+				new ServletServerHttpResponse(new MockHttpServletResponse()));
+
+		assertThat(output).contains(AccountHolder.class.getName() + " handlers: 1");
+		assertThat(output).contains(LeafAccountProfile.class.getName() + " handlers: 1");
+		PrivacyCheckEvent<?> profileEvent = published.stream()
+				.filter(event -> event.resource() instanceof LeafAccountProfile)
+				.findFirst()
+				.orElseThrow();
+		assertThat(profileEvent.parent()).isSameAs(holder);
+		assertThat(profileEvent.field()).isEqualTo("profile");
+		assertThat(profileEvent.ancestors()).containsExactly(holder);
 	}
 
 	@Test
 	void publishesNestedRegisteredTypesAndPageItems(CapturedOutput output) throws Exception {
+		List<PrivacyCheckEvent<?>> published = new ArrayList<>();
 		PrivacyResponseAdvice advice = advice(Set.of(Membership.class, Note.class), event -> {
 			if (event instanceof PrivacyCheckEvent<?> privacy) {
 				privacy.handledBy(PrivacyResponseAdviceTest.class);
+				published.add(privacy);
 			}
 		});
 		Membership membership = membership("acc-secret");
@@ -92,6 +132,19 @@ class PrivacyResponseAdviceTest {
 		assertThat(output).contains(Membership.class.getName() + " handlers: 1");
 		assertThat(output).contains(Note.class.getName() + " handlers: 1");
 		assertThat(output).doesNotContain("hidden-note");
+		PrivacyCheckEvent<?> membershipEvent = published.stream()
+				.filter(event -> event.resource() instanceof Membership)
+				.findFirst()
+				.orElseThrow();
+		assertThat(membershipEvent.parent()).isNull();
+		assertThat(membershipEvent.ancestors()).isEmpty();
+		PrivacyCheckEvent<?> noteEvent = published.stream()
+				.filter(event -> event.resource() instanceof Note)
+				.findFirst()
+				.orElseThrow();
+		assertThat(noteEvent.parent()).isSameAs(membership);
+		assertThat(noteEvent.field()).isEqualTo("note");
+		assertThat(noteEvent.ancestors()).containsExactly(membership);
 	}
 
 	private static PrivacyResponseAdvice advice(Set<Class<?>> types, ApplicationEventPublisher publisher) {
@@ -155,6 +208,10 @@ class PrivacyResponseAdviceTest {
 
 	static class Note {
 		String text;
+	}
+
+	static class AccountHolder {
+		LeafAccountProfile profile;
 	}
 
 	static class EmptyEligibilities extends LeafEligibilitiesService {

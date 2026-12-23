@@ -74,7 +74,8 @@ public class PrivacyResponseAdvice implements ResponseBodyAdvice<Object> {
 		PrivacyViewer viewer = this.viewers.current();
 		PrivacyMeta meta = rememberMeta(returnType);
 		List<String> lines = new ArrayList<>();
-		visit(body, viewer, meta, java.util.Collections.newSetFromMap(new IdentityHashMap<>()), lines, 0, true);
+		visit(body, viewer, meta, java.util.Collections.newSetFromMap(new IdentityHashMap<>()), lines, 0, true,
+				Location.root());
 		if (lines.isEmpty()) {
 			return body;
 		}
@@ -87,7 +88,7 @@ public class PrivacyResponseAdvice implements ResponseBodyAdvice<Object> {
 	}
 
 	private void visit(Object node, PrivacyViewer viewer, PrivacyMeta meta, Set<Object> seen, List<String> lines,
-			int depth, boolean root) {
+			int depth, boolean root, Location location) {
 		if (node == null || depth > MAX_DEPTH || isOpaque(node) || isSimple(node.getClass())) {
 			return;
 		}
@@ -96,19 +97,20 @@ public class PrivacyResponseAdvice implements ResponseBodyAdvice<Object> {
 		}
 		boolean privacyType = this.registry.isPrivacyType(node.getClass());
 		if (privacyType) {
-			lines.addAll(publish(node, viewer, meta));
+			lines.addAll(publish(node, viewer, meta, location));
 		}
 		if (isContainer(node)) {
-			unwrap(node, viewer, meta, seen, lines, depth);
+			unwrap(node, viewer, meta, seen, lines, depth, location);
 			return;
 		}
 		if (privacyType || root) {
-			walkFields(node, viewer, meta, seen, lines, depth);
+			walkFields(node, viewer, meta, seen, lines, depth, location);
 		}
 	}
 
-	private List<String> publish(Object node, PrivacyViewer viewer, PrivacyMeta meta) {
-		PrivacyCheckEvent<Object> event = new PrivacyCheckEvent<>(this, node, viewer, meta);
+	private List<String> publish(Object node, PrivacyViewer viewer, PrivacyMeta meta, Location location) {
+		PrivacyCheckEvent<Object> event = new PrivacyCheckEvent<>(this, node, viewer, meta, location.parent,
+				location.field, location.ancestors);
 		this.events.publishEvent(event);
 		if (event.handlers().isEmpty()) {
 			return List.of();
@@ -117,41 +119,42 @@ public class PrivacyResponseAdvice implements ResponseBodyAdvice<Object> {
 	}
 
 	private void unwrap(Object node, PrivacyViewer viewer, PrivacyMeta meta, Set<Object> seen, List<String> lines,
-			int depth) {
+			int depth, Location location) {
 		if (node instanceof Optional) {
-			((Optional<?>) node).ifPresent(value -> visit(value, viewer, meta, seen, lines, depth + 1, false));
+			((Optional<?>) node).ifPresent(value -> visit(value, viewer, meta, seen, lines, depth + 1, false, location));
 			return;
 		}
 		if (node instanceof PaginationResponse) {
 			for (Object item : ((PaginationResponse<?>) node).getItems()) {
-				visit(item, viewer, meta, seen, lines, depth + 1, false);
+				visit(item, viewer, meta, seen, lines, depth + 1, false, location);
 			}
 			return;
 		}
 		if (node instanceof Map) {
 			for (Map.Entry<?, ?> entry : ((Map<?, ?>) node).entrySet()) {
-				visit(entry.getKey(), viewer, meta, seen, lines, depth + 1, false);
-				visit(entry.getValue(), viewer, meta, seen, lines, depth + 1, false);
+				visit(entry.getKey(), viewer, meta, seen, lines, depth + 1, false, location);
+				visit(entry.getValue(), viewer, meta, seen, lines, depth + 1, false, location);
 			}
 			return;
 		}
 		if (node instanceof Collection) {
 			for (Object item : (Collection<?>) node) {
-				visit(item, viewer, meta, seen, lines, depth + 1, false);
+				visit(item, viewer, meta, seen, lines, depth + 1, false, location);
 			}
 			return;
 		}
 		if (node.getClass().isArray() && !node.getClass().getComponentType().isPrimitive()) {
 			int length = Array.getLength(node);
 			for (int index = 0; index < length; index++) {
-				visit(Array.get(node, index), viewer, meta, seen, lines, depth + 1, false);
+				visit(Array.get(node, index), viewer, meta, seen, lines, depth + 1, false, location);
 			}
 		}
 	}
 
 	private void walkFields(Object node, PrivacyViewer viewer, PrivacyMeta meta, Set<Object> seen, List<String> lines,
-			int depth) {
+			int depth, Location location) {
 		Class<?> current = node.getClass();
+		Location childLocation = location.child(node);
 		while (current != null && current != Object.class) {
 			for (Field field : current.getDeclaredFields()) {
 				if (Modifier.isStatic(field.getModifiers()) || field.isSynthetic()) {
@@ -159,12 +162,38 @@ public class PrivacyResponseAdvice implements ResponseBodyAdvice<Object> {
 				}
 				try {
 					field.setAccessible(true);
-					visit(field.get(node), viewer, meta, seen, lines, depth + 1, false);
+					visit(field.get(node), viewer, meta, seen, lines, depth + 1, false, childLocation.withField(field.getName()));
 				} catch (ReflectiveOperationException ignored) {
 					// champ inaccessible : la ressource imbriquée reste non visitée
 				}
 			}
 			current = current.getSuperclass();
+		}
+	}
+
+	private static final class Location {
+		private final Object parent;
+		private final String field;
+		private final List<Object> ancestors;
+
+		private Location(Object parent, String field, List<Object> ancestors) {
+			this.parent = parent;
+			this.field = field;
+			this.ancestors = ancestors;
+		}
+
+		private static Location root() {
+			return new Location(null, null, List.of());
+		}
+
+		private Location child(Object parent) {
+			List<Object> next = new ArrayList<>(this.ancestors);
+			next.add(parent);
+			return new Location(parent, null, List.copyOf(next));
+		}
+
+		private Location withField(String field) {
+			return new Location(this.parent, field, this.ancestors);
 		}
 	}
 

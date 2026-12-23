@@ -27,6 +27,9 @@ class PrivacyCheckEventTest {
 		assertThat(event.resource()).isEqualTo("secret");
 		assertThat(event.viewer()).isSameAs(viewer);
 		assertThat(event.meta().scope()).isNull();
+		assertThat(event.parent()).isNull();
+		assertThat(event.field()).isNull();
+		assertThat(event.ancestors()).isEmpty();
 		assertThat(event.handlers()).isEmpty();
 		event.handledBy(PrivacyCheckEventTest.class);
 		event.handledBy(String.class);
